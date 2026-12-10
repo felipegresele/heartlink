@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaChevronRight, FaHeart, FaTimes } from "react-icons/fa";
+import {
+  motion,
+  animate,
+  AnimatePresence,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "framer-motion";
+import { FaChevronLeft, FaChevronRight, FaHeart } from "react-icons/fa";
 import type { RetrospectiveData } from "../../../../../../schema/retrospectiva";
 
 type EnigmaItem = RetrospectiveData["enigma"][number];
 
 // ── Ajustes rápidos (mude aqui sem mexer na animação) ───────────────────────
 const TITULO_CARTA = "Uma coisa que eu amo em você…";
+const TITULO_PALCO = "O que eu amo em você";
 const ASSINATURA = "Guardado com carinho";
-const LARGURA_CARTA = "min(76vw, 300px)";
 
 const PAPEL = "#f4ece1";
 const PAPEL_ABA_1 = "#efe4d4";
@@ -18,11 +26,16 @@ const TINTA = "#2a1630";
 const ROSA = "#ff4d88";
 const LACRE_BG =
   "radial-gradient(circle at 35% 30%, #ff6b8e 0%, #e11d48 45%, #9f1239 100%)";
-const FUNDO_OVERLAY =
-  "radial-gradient(120% 80% at 50% 30%, #3b0a3f 0%, #1a0524 55%, #0a0310 100%)";
+const FUNDO_PALCO =
+  "linear-gradient(180deg, #ff6ba0 0%, #f43f77 55%, #d91e5c 100%)";
 
 const ABA_FRENTE = "polygon(0 0, 100% 0, 50% 100%)";
 const ABA_VERSO = "polygon(0 100%, 100% 100%, 50% 0)";
+const GAP_CARTA = 20;
+const TRILHO_SPRING = { type: "spring" as const, stiffness: 280, damping: 34 };
+const DRAG_VELOCIDADE = 450;
+const DRAG_FRACAO = 0.25;
+const TRAVAMENTO_MS = 1600;
 
 // ════════════════════════════════════════════════════════════════════════════
 // LACRE
@@ -60,97 +73,248 @@ function Lacre({ size }: { size: number }) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// CARTA MINI (o "quadrado" da grade, agora com cara de carta)
+// AMBIENTE DO PALCO (brilho pulsante + corações flutuantes; nada em reduced motion)
 // ════════════════════════════════════════════════════════════════════════════
-function CartaMini({
-  item,
+function PalcoAmbiente({ reduzido }: { reduzido: boolean }) {
+  if (reduzido) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* brilho ambiente (vinheta rosa escuro) */}
+      <motion.div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(60% 45% at 50% 62%, rgba(159,18,57,.3), transparent 70%)",
+        }}
+        animate={{ opacity: [0.35, 0.7, 0.35] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* corações flutuantes */}
+      {Array.from({ length: 6 }).map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute"
+          style={{ left: `${12 + i * 13}%`, bottom: "5%" }}
+          initial={{ y: 0, opacity: 0 }}
+          animate={{ y: -60, opacity: [0, 0.35, 0] }}
+          transition={{
+            duration: 9 + i * 1.7,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: i * 1.1,
+          }}
+        >
+          <FaHeart size={10 + (i % 3) * 3} color="rgba(255,255,255,.8)" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// NUMERO ATUAL (rolagem na direção da navegação + pop; fade curto em reduced motion)
+// ════════════════════════════════════════════════════════════════════════════
+function NumeroAtual({
   idx,
   total,
-  aberta,
-  escondida,
-  onClick,
+  direcao,
+  tamanhoFonte,
+  reduzido,
 }: {
-  item: EnigmaItem;
   idx: number;
   total: number;
-  aberta: boolean;
-  escondida: boolean;
+  direcao: 1 | -1;
+  tamanhoFonte: number;
+  reduzido: boolean;
+}) {
+  const variantes: Variants = reduzido
+    ? { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } }
+    : {
+        enter: (dir: 1 | -1) => ({ y: dir === 1 ? 24 : -24, opacity: 0 }),
+        center: { y: 0, opacity: 1, scale: [1, 1.08, 1] },
+        exit: (dir: 1 | -1) => ({ y: dir === 1 ? -24 : 24, opacity: 0 }),
+      };
+
+  return (
+    <div className="mb-3 flex items-start leading-none">
+      <AnimatePresence mode="wait" initial={false} custom={direcao}>
+        <motion.span
+          key={idx}
+          custom={direcao}
+          variants={variantes}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={
+            reduzido
+              ? { duration: 0.15 }
+              : {
+                  y: { duration: 0.22 },
+                  opacity: { duration: 0.22 },
+                  scale: { duration: 0.35 },
+                }
+          }
+          style={{
+            fontSize: tamanhoFonte,
+            fontWeight: 900,
+            lineHeight: 1,
+            WebkitTextStroke: `2px rgba(255,255,255,.95)`,
+            color: "transparent",
+          }}
+        >
+          {idx + 1}
+        </motion.span>
+      </AnimatePresence>
+      <span
+        className="ml-1 mt-2 font-extrabold text-white/80"
+        style={{ fontSize: Math.max(18, Math.round(tamanhoFonte * 0.28)) }}
+      >
+        /{total}
+      </span>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// PONTOS DE PROGRESSO
+// ════════════════════════════════════════════════════════════════════════════
+function Pontos({
+  total,
+  idx,
+  desabilitado,
+  onSelect,
+}: {
+  total: number;
+  idx: number;
+  desabilitado: boolean;
+  onSelect: (i: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {Array.from({ length: total }).map((_, i) => (
+        <button
+          key={i}
+          type="button"
+          aria-label={`Ir para a carta ${i + 1}`}
+          disabled={desabilitado}
+          onClick={() => onSelect(i)}
+          className="h-1.5 rounded-full transition-[width,background-color]"
+          style={{
+            width: i === idx ? 24 : 6,
+            backgroundColor: i === idx ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.45)",
+            cursor: desabilitado ? "default" : "pointer",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// SETA DE NAVEGAÇÃO
+// ════════════════════════════════════════════════════════════════════════════
+function SetaNav({
+  direcao,
+  desabilitada,
+  onClick,
+}: {
+  direcao: "prev" | "next";
+  desabilitada: boolean;
   onClick: () => void;
 }) {
+  const Icone = direcao === "prev" ? FaChevronLeft : FaChevronRight;
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, y: 24, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{
-        delay: idx * 0.08,
-        type: "spring",
-        stiffness: 260,
-        damping: 22,
-      }}
-      whileHover={{ y: -4, rotate: idx % 2 === 0 ? -1.5 : 1.5 }}
-      whileTap={{ scale: 0.96 }}
+      aria-label={direcao === "prev" ? "Carta anterior" : "Próxima carta"}
+      disabled={desabilitada}
       onClick={onClick}
-      className="relative h-32 w-full max-w-[220px] cursor-pointer justify-self-center"
-      aria-label={`Abrir carta ${idx + 1} de ${total}`}
+      className={`absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition-[background-color,box-shadow] hover:bg-white/25 hover:shadow-[0_0_18px_rgba(159,18,57,.4)] ${
+        direcao === "prev" ? "left-2.5" : "right-2.5"
+      } ${desabilitada ? "pointer-events-none opacity-30" : ""}`}
+      style={{ zIndex: 60 }}
+      whileHover={desabilitada ? undefined : { scale: 1.08 }}
+      whileTap={desabilitada ? undefined : { scale: 0.9 }}
     >
-      {/* Este é o elemento que "voa" até a carta grande (layoutId) */}
-      <motion.div
-        layoutId={`carta-${item.id}`}
-        className="absolute inset-0"
-        style={{
-          borderRadius: 16,
-          background: aberta ? "rgba(255,255,255,0.07)" : PAPEL,
-          border: aberta ? "1px solid rgba(255,77,136,0.3)" : "none",
-          boxShadow: aberta ? "none" : "0 10px 24px rgba(0,0,0,.35)",
-        }}
-      />
-
-      <div
-        className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
-        style={{
-          borderRadius: 16,
-          opacity: escondida ? 0 : 1,
-          transition: "opacity .15s",
-        }}
-      >
-        {aberta ? (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5">
-            <FaHeart className="text-pink-300" size={18} />
-            <span className="text-xs font-semibold text-white/60">
-              Aberta · {idx + 1}/{total}
-            </span>
-          </div>
-        ) : (
-          <>
-            <div
-              className="absolute inset-x-0 top-0 h-[56%]"
-              style={{
-                background: `linear-gradient(180deg, ${PAPEL_ABA_1}, ${PAPEL_ABA_2})`,
-                clipPath: ABA_FRENTE,
-              }}
-            />
-            <div className="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2">
-              <Lacre size={34} />
-            </div>
-            <span
-              className="absolute inset-x-0 bottom-2 text-center text-[11px] font-bold"
-              style={{ color: "#8a6a86" }}
-            >
-              Carta {idx + 1}
-            </span>
-          </>
-        )}
-      </div>
+      <Icone size={16} />
     </motion.button>
   );
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// CARTA GRANDE (envelope + lacre + aba 3D + papel com a mensagem)
+// CARTA NO TRILHO (posição estática + profundidade contínua via MotionValues)
+// ════════════════════════════════════════════════════════════════════════════
+function CartaNoTrilho({
+  item,
+  desloc,
+  trilhoX,
+  step,
+  largura,
+  podeAbrir,
+  aberta,
+  aoAbrir,
+  atrasoEntrada,
+  reduzido,
+}: {
+  item: EnigmaItem;
+  desloc: number;
+  trilhoX: MotionValue<number>;
+  step: number;
+  largura: number;
+  podeAbrir: boolean;
+  aberta: boolean;
+  aoAbrir: () => void;
+  atrasoEntrada: number;
+  reduzido: boolean;
+}) {
+  const d = useTransform(trilhoX, (v) => (v + desloc) / step);
+  const escala = useTransform(d, (dv) => Math.max(0.64, 1 - 0.18 * Math.abs(dv)));
+  const opacidade = useTransform(d, (dv) => Math.max(0, 1 - 0.65 * Math.abs(dv)));
+  const rotacao = useTransform(d, (dv) => Math.max(-4, Math.min(4, 4 * dv)));
+  const yDescida = useTransform(d, (dv) => 10 * Math.abs(dv));
+  const zIndex = useTransform(d, (dv) => 50 - Math.round(Math.abs(dv) * 10));
+
+  return (
+    <motion.div
+      className="absolute inset-0"
+      style={{
+        x: desloc,
+        scale: escala,
+        opacity: opacidade,
+        rotate: rotacao,
+        y: yDescida,
+        zIndex,
+        pointerEvents: podeAbrir ? "auto" : "none",
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{
+          delay: atrasoEntrada,
+          ...(reduzido
+            ? { duration: 0.2 }
+            : { type: "spring", stiffness: 260, damping: 24 }),
+        }}
+      >
+        <Carta
+          item={item}
+          aberta={aberta}
+          podeAbrir={podeAbrir}
+          aoAbrir={aoAbrir}
+          largura={largura}
+          reduzido={reduzido}
+        />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// CARTA
 //
-// Linha do tempo ao tocar:
-//   0.00s  lacre faz "pop" e some  (+ corações explodem)
+// Linha do tempo ao tocar (carta ainda aberta conserva o papel; sem refazer):
+//   0.00s  lacre faz "pop" e some  (+ corações explodem em 0.30s)
 //   0.30s  aba do envelope gira 180° (rotateX)
 //   0.75s  envelope desce e some  /  papel sobe e fica nítido
 //   1.20s  palavras da mensagem aparecem uma a uma
@@ -158,46 +322,23 @@ function CartaMini({
 function Carta({
   item,
   aberta,
-  viaGrade,
-  onAbrir,
+  podeAbrir,
+  aoAbrir,
+  largura,
+  reduzido,
 }: {
   item: EnigmaItem;
   aberta: boolean;
-  viaGrade: boolean;
-  onAbrir: () => void;
+  podeAbrir: boolean;
+  aoAbrir: () => void;
+  largura: number;
+  reduzido: boolean;
 }) {
-  // Se a carta já estava aberta quando apareceu, pula a coreografia longa
-  const jaEstavaAberta = useRef(aberta).current;
-  const delayEntrada = viaGrade ? 0.35 : 0.1;
-  const delayPapel = jaEstavaAberta ? 0.25 : 0.75;
-  const delayTexto = jaEstavaAberta ? 0.4 : 1.2;
-
   const palavras = item.texto.split(" ");
   const tamanhoFonte = item.texto.length > 90 ? 22 : item.texto.length > 45 ? 26 : 30;
 
   return (
-    <div
-      className="relative"
-      style={{ width: LARGURA_CARTA, aspectRatio: "3 / 4" }}
-    >
-      {/* Pilha de cartas atrás */}
-      <motion.div
-        className="absolute inset-0"
-        style={{ borderRadius: 10, background: "#d9cdbb" }}
-        initial={{ rotate: 0, opacity: 0 }}
-        animate={{ rotate: -5, opacity: 0.95 }}
-        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        transition={{ delay: delayEntrada, type: "spring", stiffness: 140, damping: 14 }}
-      />
-      <motion.div
-        className="absolute inset-0"
-        style={{ borderRadius: 10, background: "#c9bca9" }}
-        initial={{ rotate: 0, opacity: 0 }}
-        animate={{ rotate: 4, opacity: 0.9 }}
-        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        transition={{ delay: delayEntrada + 0.05, type: "spring", stiffness: 140, damping: 14 }}
-      />
-
+    <div className="relative" style={{ width: largura, aspectRatio: "3 / 4" }}>
       {/* PAPEL com a mensagem (fica "dentro" do envelope até abrir) */}
       <motion.div
         className="absolute inset-0 flex flex-col"
@@ -209,13 +350,11 @@ function Carta({
         }}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={aberta ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        transition={{
-          delay: aberta ? delayPapel : 0,
-          type: "spring",
-          stiffness: 170,
-          damping: 18,
-        }}
+        transition={
+          aberta
+            ? { delay: 0.75, type: "spring", stiffness: 170, damping: 18 }
+            : { duration: 0.2 }
+        }
       >
         <div
           className="pointer-events-none absolute inset-2.5"
@@ -240,13 +379,19 @@ function Carta({
             }}
           >
             <span aria-hidden>“</span>
-            {palavras.map((palavra: string, i: number) => (
+            {palavras.map((palavra, i) => (
               <motion.span
                 key={i}
                 className="mr-[0.26em] inline-block"
                 initial={{ opacity: 0, y: 10 }}
-                animate={aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                transition={{ delay: aberta ? delayTexto + i * 0.05 : 0, duration: 0.35 }}
+                animate={
+                  aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
+                }
+                transition={
+                  aberta
+                    ? { delay: 1.2 + i * 0.05, duration: 0.35 }
+                    : { duration: 0 }
+                }
               >
                 {palavra}
               </motion.span>
@@ -260,7 +405,10 @@ function Carta({
           style={{ color: ROSA }}
           initial={{ opacity: 0 }}
           animate={{ opacity: aberta ? 1 : 0 }}
-          transition={{ delay: aberta ? delayTexto + palavras.length * 0.05 + 0.1 : 0 }}
+          transition={{
+            delay: aberta ? 1.2 + palavras.length * 0.05 + 0.1 : 0,
+            duration: 0.3,
+          }}
         >
           — {ASSINATURA}
         </motion.p>
@@ -268,19 +416,21 @@ function Carta({
 
       {/* ENVELOPE (cobre o papel até abrir, depois desce e some) */}
       <motion.div
-        className="absolute inset-0 z-20"
-        initial={jaEstavaAberta ? false : { y: 0, opacity: 1 }}
+        className={`absolute inset-0 z-20 ${
+          aberta ? "pointer-events-none" : "cursor-pointer"
+        }`}
+        initial={false}
         animate={aberta ? { y: 70, opacity: 0 } : { y: 0, opacity: 1 }}
         transition={
           aberta
-            ? { delay: jaEstavaAberta ? 0 : 0.75, duration: 0.55, ease: [0.4, 0, 0.2, 1] }
+            ? { delay: 0.75, duration: 0.55, ease: [0.4, 0, 0.2, 1] }
             : { duration: 0.2 }
         }
-        style={{ pointerEvents: aberta ? "none" : "auto" }}
+        style={{ pointerEvents: aberta ? "none" : "auto", perspective: 1000 }}
+        onTap={!aberta && podeAbrir ? aoAbrir : undefined}
       >
-        {/* Casca que voa da grade até aqui (layoutId compartilhado) */}
-        <motion.div
-          layoutId={viaGrade ? `carta-${item.id}` : undefined}
+        {/* casca */}
+        <div
           className="absolute inset-0"
           style={{
             borderRadius: 10,
@@ -288,111 +438,104 @@ function Carta({
             boxShadow: "0 24px 50px rgba(0,0,0,.45)",
           }}
         />
+        {/* linhas de "endereço" no rodapé */}
+        <div className="absolute inset-x-[12%] bottom-[10%] space-y-3">
+          {[0, 1, 2].map((n) => (
+            <div key={n} style={{ borderBottom: "1px dashed rgba(42,22,48,.12)" }} />
+          ))}
+        </div>
 
-        {/* Decoração do envelope: aparece depois que a casca chegou */}
+        {/* ABA 3D (vira e revela o verso quando a carta abre) */}
         <motion.div
-          className="absolute inset-0 cursor-pointer"
-          style={{ perspective: 1000 }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: delayEntrada, duration: 0.25 }}
-          onClick={onAbrir}
+          className="absolute inset-x-0 top-0 z-[2]"
+          style={{ height: "56%", transformOrigin: "top" }}
+          initial={{ rotateX: 0 }}
+          animate={{ rotateX: aberta ? 180 : 0 }}
+          transition={
+            aberta
+              ? { delay: 0.3, duration: 0.55, ease: [0.4, 0, 0.2, 1] }
+              : { duration: 0 }
+          }
         >
-          {/* linhas de "endereço" no rodapé */}
-          <div className="absolute inset-x-[12%] bottom-[10%] space-y-3">
-            {[0, 1, 2].map((n) => (
-              <div
-                key={n}
-                style={{ borderBottom: "1px dashed rgba(42,22,48,.12)" }}
-              />
-            ))}
-          </div>
-
-          {/* ABA 3D */}
-          <motion.div
-            className="absolute inset-x-0 top-0 z-[2]"
-            style={{ height: "56%", transformOrigin: "top" }}
-            initial={jaEstavaAberta ? false : { rotateX: 0 }}
-            animate={{ rotateX: aberta ? 180 : 0 }}
-            transition={{
-              delay: aberta && !jaEstavaAberta ? 0.3 : 0,
-              duration: jaEstavaAberta ? 0 : 0.55,
-              ease: [0.4, 0, 0.2, 1],
-            }}
+          {/* frente da aba */}
+          <div
+            className="absolute inset-0"
+            style={{ backfaceVisibility: "hidden" }}
           >
-            {/* frente da aba */}
-            <div
-              className="absolute inset-0"
-              style={{ backfaceVisibility: "hidden" }}
-            >
-              <div
-                className="absolute inset-0"
-                style={{
-                  clipPath: ABA_FRENTE,
-                  background: `linear-gradient(180deg, ${PAPEL_ABA_1}, ${PAPEL_ABA_2})`,
-                }}
-              />
-              <p
-                className="absolute inset-x-[12%] top-[12%] text-center"
-                style={{
-                  fontFamily: "'Caveat', cursive",
-                  fontWeight: 700,
-                  fontSize: 22,
-                  lineHeight: 1.1,
-                  color: TINTA,
-                }}
-              >
-                {TITULO_CARTA}
-              </p>
-            </div>
-            {/* verso da aba (aparece quando vira) */}
             <div
               className="absolute inset-0"
               style={{
-                backfaceVisibility: "hidden",
-                transform: "rotateX(180deg)",
-                clipPath: ABA_VERSO,
-                background: "#d8c9b3",
+                clipPath: ABA_FRENTE,
+                background: `linear-gradient(180deg, ${PAPEL_ABA_1}, ${PAPEL_ABA_2})`,
               }}
             />
-          </motion.div>
-
-          {/* LACRE */}
-          <motion.button
-            type="button"
-            aria-label="Abrir carta"
-            className="absolute z-[3] cursor-pointer"
-            style={{ left: "50%", top: "56%", x: "-50%", y: "-50%" }}
-            animate={
-              aberta
-                ? { scale: [1, 1.35, 0], rotate: [0, 8, -20], opacity: [1, 1, 0] }
-                : { scale: [1, 1.07, 1] }
-            }
-            transition={
-              aberta
-                ? { duration: 0.45, ease: "easeOut" }
-                : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
-            }
-            whileTap={aberta ? undefined : { scale: 0.88 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onAbrir();
+            <p
+              className="absolute inset-x-[12%] top-[12%] text-center"
+              style={{
+                fontFamily: "'Caveat', cursive",
+                fontWeight: 700,
+                fontSize: 22,
+                lineHeight: 1.1,
+                color: TINTA,
+              }}
+            >
+              {TITULO_CARTA}
+            </p>
+          </div>
+          {/* verso da aba (aparece quando vira) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backfaceVisibility: "hidden",
+              transform: "rotateX(180deg)",
+              clipPath: ABA_VERSO,
+              background: "#d8c9b3",
             }}
-          >
-            <Lacre size={58} />
-          </motion.button>
+          />
         </motion.div>
+
+        {/* LACRE (pulsa; no toque estoura com os corações) */}
+        <motion.button
+          type="button"
+          aria-label="Abrir carta"
+          className="absolute z-[3] cursor-pointer"
+          style={{ left: "50%", top: "56%", x: "-50%", y: "-50%" }}
+          animate={
+            aberta
+              ? { scale: [1, 1.35, 0], rotate: [0, 8, -20], opacity: [1, 1, 0] }
+              : reduzido
+                ? { scale: 1 }
+                : { scale: [1, 1.07, 1] }
+          }
+          transition={
+            aberta
+              ? { duration: 0.45, ease: "easeOut" }
+              : reduzido
+                ? { duration: 0.2 }
+                : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
+          }
+          whileTap={!aberta && podeAbrir ? { scale: 0.88 } : undefined}
+          whileHover={!aberta && podeAbrir ? { scale: 1.1 } : undefined}
+          onTap={(e) => {
+            e.stopPropagation();
+            if (podeAbrir && !aberta) aoAbrir();
+          }}
+        >
+          <Lacre size={58} />
+        </motion.button>
       </motion.div>
 
       {/* Explosão de corações quando o lacre quebra */}
-      {aberta && !jaEstavaAberta && (
+      {aberta && (
         <div
           className="pointer-events-none absolute z-30"
           style={{ left: "50%", top: "56%" }}
         >
-          {Array.from({ length: 8 }).map((_, i) => {
-            const ang = (i / 8) * Math.PI * 2;
-            const dist = 90 + (i % 2) * 35;
+          {Array.from({ length: 10 }).map((_, i) => {
+            const angulo =
+              (i / 10) * Math.PI * 2 + Math.sin(i * 7.3) * 0.25;
+            const distancia =
+              85 + (i % 3) * 22 + Math.sin(i * 3.1) * 12;
             return (
               <motion.span
                 key={i}
@@ -400,9 +543,9 @@ function Carta({
                 style={{ left: 0, top: 0, marginLeft: -6, marginTop: -6 }}
                 initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
                 animate={{
-                  x: Math.cos(ang) * dist,
-                  y: Math.sin(ang) * dist,
-                  scale: [0, 1, 0.6],
+                  x: Math.cos(angulo) * distancia,
+                  y: Math.sin(angulo) * distancia,
+                  scale: [0, 1, 0.5],
                   opacity: [1, 1, 0],
                 }}
                 transition={{ delay: 0.3, duration: 0.9, ease: "easeOut" }}
@@ -418,252 +561,299 @@ function Carta({
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// OVERLAY (tela cheia com contador, carta e botões)
+// ENIGMA VIEW — palco único com cartas no trilho (fundação; navegação: Tarefa 2)
 // ════════════════════════════════════════════════════════════════════════════
-function CartasOverlay({
-  items,
-  idx,
-  viaGrade,
-  abertas,
-  onAbrir,
-  onProxima,
-  onFechar,
-}: {
-  items: EnigmaItem[];
-  idx: number;
-  viaGrade: boolean;
-  abertas: Set<string>;
-  onAbrir: (id: string) => void;
-  onProxima: () => void;
-  onFechar: () => void;
-}) {
-  const item = items[idx];
-  const total = items.length;
-  const aberta = abertas.has(item.id);
-  const ultima = idx === total - 1;
+export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
+  const [abertas, setAbertas] = useState<Set<string>>(new Set());
+  const [idx, setIdx] = useState(0);
+  const [travado, setTravado] = useState(false);
+  const [medida, setMedida] = useState({ largura: 0, altura: 0 });
+  const [janela, setJanela] = useState({ largura: 0, altura: 0 });
+  const travadoTimerRef = useRef<number | undefined>(undefined);
+  const reduzido = useReducedMotion();
+  const trilhoX = useMotionValue(0);
+  const direcaoRef = useRef<1 | -1>(1);
+  const palcoRef = useRef<HTMLDivElement>(null);
+
+  // Reserva fixa para o chrome do template (barra de progresso + header + nav + paddings)
+  const RESERVA_CHROME = 200;
 
   useEffect(() => {
+    const medir = () =>
+      setJanela({ largura: window.innerWidth, altura: window.innerHeight });
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, []);
+
+  useEffect(() => {
+    const el = palcoRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      setMedida({ largura: el.clientWidth, altura: el.clientHeight });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Medidas derivadas do palco (definidas antes dos efeitos que as usam)
+  const cardW =
+    medida.largura > 0
+      ? Math.min(medida.largura * 0.72, 300, Math.max(0, (medida.altura - 120) * 0.75))
+      : 300;
+  const step = cardW + GAP_CARTA;
+  const tamanhoFonte = Math.round(Math.min(84, cardW * 0.3));
+
+  // Trilho springa até a carta ativa sempre que idx muda
+  useEffect(() => {
+    const config = reduzido ? { duration: 0.25 } : TRILHO_SPRING;
+    const c = animate(trilhoX, -idx * step, config);
+    return () => c.stop();
+  }, [idx, step, reduzido, trilhoX]);
+
+  // Navegação por teclado
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onFechar();
+      if (travado) return;
+      if (e.key === "ArrowLeft") navegar(idx - 1);
+      if (e.key === "ArrowRight") navegar(idx + 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onFechar]);
+    // navegar é função de escopo por render; o efeito só depende de idx/travado
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, travado, items.length]);
 
-  return (
-    <div className="fixed inset-0 z-[70] flex flex-col items-center">
-      <motion.div
-        className="absolute inset-0"
-        style={{ background: FUNDO_OVERLAY }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.35 }}
-      />
+  // Timer do travamento de coreografia: sem rotação com o componente desmontado
+  useEffect(() => {
+    return () => window.clearTimeout(travadoTimerRef.current);
+  }, []);
 
-      {/* Topo */}
-      <motion.div
-        className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        <span className="text-sm font-bold text-white/80">O que eu amo em você</span>
-        <button
-          type="button"
-          onClick={onFechar}
-          aria-label="Voltar às cartas"
-          className="p-1 text-white/60 transition-colors hover:text-white"
-        >
-          <FaTimes size={18} />
-        </button>
-      </motion.div>
-
-      {/* Centro: contador + carta */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center pb-24">
-        <motion.div
-          className="mb-3 flex items-start leading-none"
-          style={{ width: LARGURA_CARTA }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={idx}
-              initial={{ y: 36, opacity: 0 }}
-              animate={{
-                y: 0,
-                opacity: 1,
-                color: aberta ? "rgba(255,77,136,1)" : "rgba(255,77,136,0)",
-              }}
-              exit={{ y: -36, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              style={{
-                fontSize: 84,
-                fontWeight: 900,
-                lineHeight: 1,
-                WebkitTextStroke: `2px ${ROSA}`,
-              }}
-            >
-              {idx + 1}
-            </motion.span>
-          </AnimatePresence>
-          <span className="ml-1 mt-2 text-2xl font-extrabold text-pink-200/60">
-            /{total}
-          </span>
-        </motion.div>
-
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, x: 60 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={viaGrade ? { opacity: 1 } : { opacity: 0, x: -60 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Carta
-              item={item}
-              aberta={aberta}
-              viaGrade={viaGrade}
-              onAbrir={() => onAbrir(item.id)}
-            />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Rodapé */}
-      <motion.div
-        className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 px-6 pb-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {!aberta ? (
-            <motion.p
-              key="dica"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0.35, 0.8, 0.35] }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="text-xs font-bold uppercase tracking-[0.14em] text-white"
-            >
-              Toque no lacre para abrir
-            </motion.p>
-          ) : (
-            <motion.div
-              key="acoes"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ delay: 1.2, duration: 0.35 }}
-              className="flex flex-col items-center gap-2"
-            >
-              <button
-                type="button"
-                onClick={ultima ? onFechar : onProxima}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-pink-500/30 transition-opacity hover:opacity-90"
-              >
-                {ultima ? (
-                  <>
-                    Ver todas as cartas <FaHeart size={12} />
-                  </>
-                ) : (
-                  <>
-                    Próxima carta <FaChevronRight size={12} />
-                  </>
-                )}
-              </button>
-              {!ultima && (
-                <button
-                  type="button"
-                  onClick={onFechar}
-                  className="text-xs font-semibold text-white/50 underline hover:text-white"
-                >
-                  Voltar às cartas
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
-  );
-}
-
-export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
-  const [abertas, setAbertas] = useState<Set<string>>(new Set());
-  const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
-  const [viaGrade, setViaGrade] = useState(true);
-
-  if (!items.length) return null;
-
-  const idxSelecionado = items.findIndex((i) => i.id === selecionadoId);
-
-  function abrirDaGrade(id: string) {
-    setViaGrade(true);
-    setSelecionadoId(id);
+  function navegar(alvo: number) {
+    const prox = Math.min(Math.max(alvo, 0), items.length - 1);
+    if (prox === idx) return;
+    direcaoRef.current = prox >= idx ? 1 : -1;
+    setIdx(prox);
   }
 
+  // Abre a carta: entra no Set e trava a navegação durante a coreografia
   function marcarAberta(id: string) {
+    if (travado) return;
+    window.clearTimeout(travadoTimerRef.current);
     setAbertas((prev) => {
       if (prev.has(id)) return prev;
       const next = new Set(prev);
       next.add(id);
       return next;
     });
+    setTravado(true);
+    travadoTimerRef.current = window.setTimeout(
+      () => setTravado(false),
+      TRAVAMENTO_MS,
+    );
   }
 
-  function proxima() {
-    const prox = items[idxSelecionado + 1];
-    if (!prox) return;
-    setViaGrade(false);
-    setSelecionadoId(prox.id);
-  }
+  if (!items.length) return null;
 
-  function fechar() {
-    setSelecionadoId(null);
-  }
+  // Derivadas da carta atual (só seguras depois do guard de lista vazia)
+  const atual = items[idx];
+  const abertaAtual = abertas.has(atual.id);
+  const naUltima = idx === items.length - 1;
 
   return (
-    <>
-      <p className="pt-1 text-center text-xs text-white/40">
-        {abertas.size} de {items.length} cartas abertas
-      </p>
+    <div
+      className="flex w-full flex-col items-center overflow-hidden rounded-[28px] px-3 py-4"
+      style={{
+        minHeight:
+          janela.altura > 0 ? janela.altura - RESERVA_CHROME : 520,
+        background: FUNDO_PALCO,
+      }}
+    >
+      <NumeroAtual
+        idx={idx}
+        total={items.length}
+        direcao={direcaoRef.current}
+        tamanhoFonte={tamanhoFonte}
+        reduzido={!!reduzido}
+      />
 
-      <div className="grid grid-cols-2 gap-4 pt-4">
-        {items.map((item, idx) => (
-          <CartaMini
-            key={item.id}
-            item={item}
-            idx={idx}
-            total={items.length}
-            aberta={abertas.has(item.id)}
-            escondida={selecionadoId === item.id}
-            onClick={() => abrirDaGrade(item.id)}
-          />
-        ))}
-      </div>
+      {/* PALCO (entrada da seção: sobe com fade) */}
+      <motion.div
+        ref={palcoRef}
+        initial={reduzido ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="relative flex w-full flex-1 flex-col overflow-hidden rounded-[28px]"
+      >
+        <PalcoAmbiente reduzido={!!reduzido} />
+        <div className="relative z-10 py-3 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
+          {TITULO_PALCO}
+        </div>
 
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {idxSelecionado >= 0 && (
-              <CartasOverlay
-                key="overlay-cartas"
-                items={items}
-                idx={idxSelecionado}
-                viaGrade={viaGrade}
-                abertas={abertas}
-                onAbrir={marcarAberta}
-                onProxima={proxima}
-                onFechar={fechar}
+        {/* TRILHO: container carrega o trilho; cartas carregam desloc estático */}
+        <div className="relative flex-1">
+          <motion.div
+            className="absolute inset-0 cursor-grab active:cursor-grabbing"
+            style={{ x: trilhoX, touchAction: "pan-y" }}
+            drag="x"
+            dragConstraints={{ left: -(items.length - 1) * step, right: 0 }}
+            dragElastic={0.14}
+            dragListener={!travado}
+            onDragEnd={(_, info) => {
+              const posAtual = -trilhoX.get() / step;
+              const forca =
+                Math.abs(info.offset.x) > step * DRAG_FRACAO ||
+                Math.abs(info.velocity.x) > DRAG_VELOCIDADE;
+              const alvo = forca
+                ? info.offset.x < 0 || info.velocity.x < -DRAG_VELOCIDADE
+                  ? Math.ceil(posAtual)
+                  : Math.floor(posAtual)
+                : Math.round(posAtual);
+              const prox = Math.min(Math.max(alvo, 0), items.length - 1);
+              if (prox === idx) {
+                // não navegou: volta com mola ao centro da carta atual
+                animate(
+                  trilhoX,
+                  -idx * step,
+                  reduzido ? { duration: 0.25 } : TRILHO_SPRING,
+                );
+                return;
+              }
+              navegar(prox);
+            }}
+          >
+          {/* âncora central: o box da carta centralizada */}
+          <div
+            className="absolute left-1/2 top-1/2"
+            style={{
+              width: cardW,
+              height: Math.round(cardW * (4 / 3)),
+              transform: "translate(-50%, -50%)",
+            }}
+          >
+            {items.map((item, i) => (
+              <CartaNoTrilho
+                key={item.id}
+                item={item}
+                desloc={i * step}
+                trilhoX={trilhoX}
+                step={step}
+                largura={cardW}
+                podeAbrir={i === idx && !travado}
+                aberta={abertas.has(item.id)}
+                aoAbrir={() => marcarAberta(item.id)}
+                atrasoEntrada={0.06 * i}
+                reduzido={!!reduzido}
               />
+            ))}
+            </div>
+          </motion.div>
+        </div>
+
+        <SetaNav
+          direcao="prev"
+          desabilitada={idx === 0 || travado}
+          onClick={() => navegar(idx - 1)}
+        />
+        <SetaNav
+          direcao="next"
+          desabilitada={idx === items.length - 1 || travado}
+          onClick={() => navegar(idx + 1)}
+        />
+
+        {/* Faixa inferior: dica pulsante ou ações da carta atual */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center">
+          <AnimatePresence mode="wait" initial={false}>
+            {!abertaAtual ? (
+              <motion.p
+                key="dica"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: reduzido ? 0.6 : [0.35, 0.8, 0.35] }}
+                exit={{ opacity: 0 }}
+                transition={
+                  reduzido
+                    ? { duration: 0.2 }
+                    : { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                }
+                className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em] text-white"
+              >
+                Toque no lacre para abrir
+              </motion.p>
+            ) : (
+              <motion.div
+                key="acoes"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                transition={{ delay: 1.2, duration: 0.35 }}
+                className="pointer-events-auto"
+              >
+                <motion.button
+                  type="button"
+                  disabled={travado}
+                  whileTap={travado ? undefined : { scale: 0.96 }}
+                  onClick={naUltima ? () => navegar(0) : () => navegar(idx + 1)}
+                  className={`flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-pink-500/30 transition-opacity hover:opacity-90 ${
+                    travado ? "opacity-50" : ""
+                  }`}
+                >
+                  {naUltima ? (
+                    <>
+                      Rever cartas <FaHeart size={12} />
+                    </>
+                  ) : (
+                    <>
+                      Próxima carta <FaChevronRight size={12} />
+                    </>
+                  )}
+                </motion.button>
+              </motion.div>
             )}
-          </AnimatePresence>,
-          document.body,
+          </AnimatePresence>
+        </div>
+      </motion.div>
+
+      {/* INTRO — some quando a primeira carta é aberta */}
+      <AnimatePresence initial={true}>
+        {abertas.size === 0 && (
+          <motion.div
+            key="intro"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="mt-1 flex flex-col items-center text-center"
+          >
+            <p
+              className="leading-none text-white"
+              style={{
+                fontFamily: "'Caveat', cursive",
+                fontWeight: 800,
+                fontSize: Math.round(36 + cardW * 0.04),
+                textShadow: "0 2px 12px rgba(159,18,57,.4)",
+              }}
+            >
+              Coisas que só nós entendemos
+            </p>
+            <p className="mt-1.5 max-w-[85%] text-[13px] font-semibold leading-snug text-white/85">
+              Cada carta guarda uma lembrança nossa, escondida do resto do mundo
+            </p>
+          </motion.div>
         )}
-    </>
+      </AnimatePresence>
+
+      {/* RODAPÉ */}
+      <div className="flex w-full flex-col items-center gap-2.5 pt-3.5">
+        <Pontos
+          total={items.length}
+          idx={idx}
+          desabilitado={travado}
+          onSelect={navegar}
+        />
+        <p className="text-xs font-semibold text-white/80">
+          {abertas.size} de {items.length} cartas abertas
+        </p>
+      </div>
+    </div>
   );
 }

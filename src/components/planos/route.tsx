@@ -64,7 +64,7 @@ function PlanoPageContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.12 }}
-            className={`relative ${plano.recomendado ? "mt-10 md:mt-0" : ""}`}
+            className={`relative ${plano.recomendado ? "mt-20 md:mt-0" : ""}`}
           >
             {/* Coala apoiado na borda de cima do card (só no plano recomendado) */}
             {plano.recomendado && IMG_COALA_RECOMENDADO && (

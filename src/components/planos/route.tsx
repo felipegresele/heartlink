@@ -2,11 +2,7 @@ import { FaArrowRight, FaBookOpen, FaInfinity, FaRegClock } from "react-icons/fa
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import IMG_COALA_NOVIDADE from "../../img/mascote-fotos/cara-apaixonado.png";
-// import imgCoalaRecomendado from "../../img/mascote-fotos/coala-planos.png"; // <- descomente e ajuste o caminho quando exportar a imagem
-
-// Coala que fica "pendurado" no topo do card recomendado.
-// Quando importar a imagem acima, troque `undefined` por `imgCoalaRecomendado`.
-const IMG_COALA_RECOMENDADO: string | undefined = undefined;
+import IMG_COALA_RECOMENDADO from "../../img/mascote-fotos/coala_recomendado.png";
 
 export function Planos() {
   return (
@@ -59,7 +55,7 @@ function PlanoPageContent() {
   ];
 
   return (
-    <div className="w-full flex justify-center pt-20 pb-16 md:pb-24">
+    <div className="w-full flex justify-center pt-20 pb-16 md:pt-36 md:pb-24">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-12">
         {planos.map((plano, index) => (
           <motion.div
@@ -68,16 +64,17 @@ function PlanoPageContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.12 }}
-            className="relative"
+            className={`relative ${plano.recomendado ? "mt-10 md:mt-0" : ""}`}
           >
-            {/* Espaço reservado para o coala (só no plano recomendado) */}
+            {/* Coala apoiado na borda de cima do card (só no plano recomendado) */}
             {plano.recomendado && IMG_COALA_RECOMENDADO && (
-              <img
-                src={IMG_COALA_RECOMENDADO}
-                alt="Coala mascote do HeartCode"
-                className="pointer-events-none absolute -top-16 right-4 z-10 w-24 sm:w-28 md:w-32 drop-shadow-lg motion-safe:animate-float"
-                style={{ animationDuration: "4s" }}
-              />
+              <div className="pointer-events-none absolute bottom-full left-6 z-10 translate-y-6 rotate-4 md:left-8 md:translate-y-8">
+                <img
+                  src={IMG_COALA_RECOMENDADO}
+                  alt="Coala mascote do HeartCode"
+                  className="block w-28 sm:w-32 md:w-36 drop-shadow-lg"
+                />
+              </div>
             )}
 
             <div
@@ -92,11 +89,6 @@ function PlanoPageContent() {
                   {plano.icone}
                 </div>
                 <div className="flex flex-col items-start gap-1">
-                  {plano.recomendado && (
-                    <span className="rounded-full bg-[#b5172b] px-3 py-0.5 text-xs font-semibold text-white">
-                      ⭐ Recomendado
-                    </span>
-                  )}
                   <span className="text-sm text-[#5a4f55] leading-none">
                     {plano.rotulo}
                   </span>
@@ -153,13 +145,20 @@ function PlanoPageContent() {
           transition={{ duration: 0.5, delay: 0.24 }}
           className="relative md:col-span-2 mt-6 md:mt-4"
         >
-          <div className="group relative p-6 md:p-8 rounded-3xl border-2 border-[#f4b8c1] bg-white shadow-[7px_7px_0_#f4c4cc] transition-all duration-300 hover:-translate-y-1 hover:shadow-[10px_10px_0_#f4c4cc]">
-            {/* Espaço reservado para o coala da novidade */}
+          <div className="group relative p-6 pt-12 md:p-8 rounded-3xl border-2 border-[#f4b8c1] bg-white shadow-[7px_7px_0_#f4c4cc] transition-all duration-300 hover:-translate-y-1 hover:shadow-[10px_10px_0_#f4c4cc]">
+            {/* Fita dourada "Novidade" (só no mobile, da borda esquerda para o topo) */}
+            <div className="pointer-events-none absolute left-0 top-0 h-24 w-24 overflow-hidden rounded-tl-[22px] md:hidden">
+              <span className="absolute -left-6 top-4 w-[100px] -rotate-45 bg-gradient-to-r from-[#d4a437] via-[#f7e08a] to-[#d4a437] py-[5px] text-center text-[10px] font-extrabold uppercase leading-none tracking-wide text-[#7a4a00] shadow-[0_2px_4px_rgba(122,74,0,0.35)]">
+                Novidade
+              </span>
+            </div>
+
+            {/* Espaço reservado para o coala da novidade (só no desktop) */}
             {IMG_COALA_NOVIDADE && (
               <img
                 src={IMG_COALA_NOVIDADE}
                 alt="Coala segurando a bandeira Novidade"
-                className="pointer-events-none relative z-10 mx-auto -mt-24 mb-2 w-36 drop-shadow-lg motion-safe:animate-float md:absolute md:left-12 md:bottom-2 md:mx-0 md:mt-0 md:mb-0 md:w-56"
+                className="pointer-events-none z-10 hidden drop-shadow-lg motion-safe:animate-float md:absolute md:bottom-2 md:left-12 md:block md:w-56"
                 style={{ animationDuration: "5s" }}
               />
             )}

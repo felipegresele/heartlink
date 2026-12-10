@@ -43,9 +43,6 @@ const SECTION_META: Record<
   time: { label: "", emoji: <FaTimeline /> },
 };
 
-const CARD_EMOJIS = ["💕", "🌹", "✨", "💫", "🥰", "💎"];
-
-// ── Helper: calcula dias e horas desde uma data ───────────────
 function calcularTempoDesdeData(dataConhecimento: string) {
   const inicio = new Date(dataConhecimento);
   const agora = new Date();
@@ -55,9 +52,6 @@ function calcularTempoDesdeData(dataConhecimento: string) {
   return { totalDias, totalHoras };
 }
 
-// ════════════════════════════════════════════════════════════════════════════
-// RETROSPECTIVA STORIES MODAL
-// ════════════════════════════════════════════════════════════════════════════
 export function RetrospectiveModal({
   data,
   onClose,

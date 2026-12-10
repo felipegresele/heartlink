@@ -850,9 +850,9 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
           desabilitado={travado}
           onSelect={navegar}
         />
-        <p className="text-xs font-semibold text-white/80">
+        {/* <p className="text-xs font-semibold text-white/80">
           {abertas.size} de {items.length} cartas abertas
-        </p>
+        </p> */}
       </div>
     </div>
   );

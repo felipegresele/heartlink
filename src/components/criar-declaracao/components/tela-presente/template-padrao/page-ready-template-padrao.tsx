@@ -26,6 +26,7 @@ import { FaTimeline } from "react-icons/fa6";
 import SpotifySingleScreen from "../../forms-templates/retrospectiva/efeito-transicao-sessao";
 import { UltimaSessaoRetrospectiva } from "../../forms-templates/retrospectiva/ultima-imagem-retrospectiva";
 import { HiMiniQuestionMarkCircle } from "react-icons/hi2";
+import { EnigmaView } from "../animacoes-secao-template/enigma/enigma-secao";
 
 export type TipoPresenteado = "CASAL" | "FILHO_E_MAE" | "FILHA_E_MAE";
 
@@ -590,73 +591,6 @@ function GalleryView({ items }: { items: RetrospectiveData["gallery"] }) {
         )}
       </AnimatePresence>
     </>
-  );
-}
-
-function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
-  const [revelados, setRevelados] = useState<Set<string>>(new Set());
-
-  if (!items.length) return null;
-
-  function toggle(id: string) {
-    setRevelados((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  }
-
-  return (
-    <div className="grid grid-cols-2 gap-3 pt-2">
-      {items.map((item, idx) => {
-        const revelado = revelados.has(item.id);
-        return (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: idx * 0.08 }}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => toggle(item.id)}
-            className="cursor-pointer"
-          >
-            <AnimatePresence mode="wait">
-              {!revelado ? (
-                <motion.div
-                  key="locked"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="h-28 rounded-2xl flex flex-col items-center justify-center gap-2 border border-pink-500/30 bg-gradient-to-br from-pink-900/40 to-purple-900/40"
-                >
-                  <FaLock className="text-pink-400" size={20} />
-                  <p className="text-pink-300 text-xs font-bold">
-                    Toque para revelar
-                  </p>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="unlocked"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="h-28 rounded-2xl flex flex-col items-center justify-center gap-2 border border-white/20 bg-white/5 p-3 text-center"
-                >
-                  <span className="text-xl">
-                    {CARD_EMOJIS[idx % CARD_EMOJIS.length]}
-                  </span>
-                  <p className="text-white text-xs font-semibold leading-tight">
-                    {item.texto}
-                  </p>
-                  <FaLockOpen className="text-white/20" size={10} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        );
-      })}
-    </div>
   );
 }
 

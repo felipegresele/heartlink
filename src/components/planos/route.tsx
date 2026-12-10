@@ -7,11 +7,11 @@ import IMG_COALA_RECOMENDADO from "../../img/mascote-fotos/coala_recomendado.png
 export function Planos() {
   return (
     <div className="flex flex-col items-center bg-[#FAFAFA] text-center px-6 pt-16 md:pt-20">
-      <span className="inline-block rounded-full bg-white px-4 py-1 text-xs font-bold text-[#b5172b] border border-[#f4b8c1] shadow-[0_3px_0_#f4b8c1]">
+      <span className="inline-block rounded-full bg-white px-5 py-2 text-xs font-bold text-[#b5172b] border border-[#f4b8c1] shadow-[0_3px_0_#f4b8c1]">
         Nossos Planos
       </span>
       <h1 className="mt-5 text-3xl md:text-5xl font-medium leading-tight text-[#2b2328]">
-        Escolha o <span className="text-[#b5172b]">plano ideal</span>
+        Um <span className="text-[#b5172b]">único pagamento</span>, nenhum custo recorrente.
       </h1>
       <p className="mt-4 max-w-xl text-[#3a3036]">
         Escolha o plano ideal para você criar sua página personalizada. Você

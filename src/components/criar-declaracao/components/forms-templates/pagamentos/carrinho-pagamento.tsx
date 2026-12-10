@@ -66,7 +66,7 @@ export function PagamentoStep({ pageId, selectedPlan }: PagamentoStepProps) {
 
     try {
       const res = await fetch(
-        "https://lovepage-backend.onrender.com/api/payment/create",
+        "https://lovepage-backend-4cfi.onrender.com/api/payment/create",
         {
           method: "POST",
           headers: {

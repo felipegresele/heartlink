@@ -14,7 +14,7 @@ export default function LovePage() {
 
   useEffect(() => {
     axios
-      .get(`https://lovepage-backend.onrender.com/api/love-pages/${slug}`)
+      .get(`https://lovepage-backend-4cfi.onrender.com/api/love-pages/${slug}`)
       .then((res) => {
         setPage(res.data);
       })

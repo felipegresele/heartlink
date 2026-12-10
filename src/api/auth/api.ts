@@ -1,4 +1,4 @@
-const API_URL = "https://lovepage-backend.onrender.com/api";
+const API_URL = "https://lovepage-backend-4cfi.onrender.com/api";
 
 // ✅ Pega o token salvo no localStorage
 function getToken(): string | null {

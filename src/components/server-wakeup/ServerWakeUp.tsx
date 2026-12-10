@@ -20,7 +20,7 @@ export function useServerWakeUp() {
   return useContext(ServerWakeUpContext);
 }
 
-const BACKEND_URL = "https://lovepage-backend.onrender.com";
+const BACKEND_URL = "https://lovepage-backend-4cfi.onrender.com/";
 const SLOW_REQUEST_THRESHOLD_MS = 2000;
 
 export function ServerWakeUpProvider({ children }: { children: ReactNode }) {

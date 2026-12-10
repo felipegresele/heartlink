@@ -125,32 +125,27 @@ function RecursoCardItem({ recurso, index }: { recurso: RecursoCard; index: numb
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative rounded-2xl p-5 flex flex-col gap-4 overflow-hidden"
+      className="relative rounded-3xl p-5 flex flex-col gap-4 overflow-hidden"
       style={{
-        background: recurso.destaque
-          ? "rgba(239,68,68,0.06)"
-          : "rgba(255,255,255,0.04)",
-        border: recurso.destaque
-          ? "1.5px solid rgba(239,68,68,0.25)"
-          : "1.5px solid rgba(255,255,255,0.08)",
+        background: "rgba(255,255,255,0.35)",
+        border: "1.5px solid rgba(255,255,255,0.75)",
+        boxShadow:
+          "0 8px 24px rgba(180,100,140,0.12), inset 0 0 14px rgba(255,255,255,0.6)",
       }}
     >
       <div
-        className="w-10 h-10 rounded-xl flex items-center justify-center"
-        style={{
-          background: "rgba(239,68,68,0.1)",
-          color: "#e687cd",
-        }}
+        className="w-12 h-12 rounded-xl flex items-center justify-center"
+        style={{ background: "#e9b8bf", color: "#ffffff" }}
       >
         {recurso.icon}
       </div>
 
       <div>
-        <h3 className="font-bold text-black text-base mb-1">{recurso.titulo}</h3>
-        <p className="text-black text-sm leading-relaxed">{recurso.descricao}</p>
+        <h3 className="font-semibold text-[#2b2328] text-xl mb-1">{recurso.titulo}</h3>
+        <p className="text-[#3a3036] text-sm leading-relaxed">{recurso.descricao}</p>
       </div>
 
-      <div className="flex-1 flex items-end min-h-[150px]">
+      <div className="flex-1 flex items-end justify-center min-h-[150px]">
         {recurso.visual}
       </div>
     </motion.div>

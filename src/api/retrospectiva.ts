@@ -3,7 +3,7 @@ import { apiGet, apiPost, apiPut, apiDelete } from "./auth/api";
 
 export { apiPost, apiDelete };
 
-const API_URL = "https://lovepage-backend.onrender.com/api";
+const API_URL = "https://lovepage-backend-4cfi.onrender.com/api";
 
 // Usa apiGet centralizado (já envia token automaticamente)
 export async function getPagesByUserId(userId: string): Promise<LovePage[]> {

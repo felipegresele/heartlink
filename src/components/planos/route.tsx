@@ -1,111 +1,228 @@
-import { FaTimes } from "react-icons/fa";
-import { FaCheck } from "react-icons/fa6";
+import { FaArrowRight, FaBookOpen, FaInfinity, FaRegClock } from "react-icons/fa6";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import IMG_COALA_NOVIDADE from "../../img/mascote-fotos/cara-apaixonado.png";
+// import imgCoalaRecomendado from "../../img/mascote-fotos/coala-planos.png"; // <- descomente e ajuste o caminho quando exportar a imagem
+
+// Coala que fica "pendurado" no topo do card recomendado.
+// Quando importar a imagem acima, troque `undefined` por `imgCoalaRecomendado`.
+const IMG_COALA_RECOMENDADO: string | undefined = undefined;
 
 export function Planos() {
-    return (
-        <div className="flex flex-col bg-[#FAFAFA] text-center">
-            <h1 className="font-semibold text-xl text-black">Nossos Planos</h1>
-            <h1 className="text-4xl font-extrabold mt-3 text-[#e687cd]">Escolha o plano ideal</h1>
-            <p className="text-gray-500 mt-5">Escolha o plano ideal para você criar sua página personalizada. Você pode escolher entre os planos abaixo.</p>
-            <PlanoPageContent />
-        </div>
-    )
+  return (
+    <div className="flex flex-col items-center bg-[#FAFAFA] text-center px-6 pt-16 md:pt-20">
+      <span className="inline-block rounded-full bg-white px-4 py-1 text-xs font-bold text-[#b5172b] border border-[#f4b8c1] shadow-[0_3px_0_#f4b8c1]">
+        Nossos Planos
+      </span>
+      <h1 className="mt-5 text-3xl md:text-5xl font-medium leading-tight text-[#2b2328]">
+        Escolha o <span className="text-[#b5172b]">plano ideal</span>
+      </h1>
+      <p className="mt-4 max-w-xl text-[#3a3036]">
+        Escolha o plano ideal para você criar sua página personalizada. Você
+        pode escolher entre os planos abaixo.
+      </p>
+      <PlanoPageContent />
+    </div>
+  );
 }
 
 function PlanoPageContent() {
+  const planos = [
+    {
+      rotulo: "Retrospectiva",
+      titulo: "Por 24 Horas",
+      icone: <FaRegClock className="w-6 h-6" />,
+      descricao: "Ideal para uma surpreender em um momento único.",
+      recomendado: false,
+      precoAntigo: "R$ 19,90",
+      precoAtual: "R$ 14,90",
+      periodo: "uma vez",
+      recursos: [
+        { rotulo: "Disponível", valor: "Por 24 horas" },
+        { rotulo: "Editável", valor: "Por 24 horas" },
+      ],
+    },
+    {
+      rotulo: "Retrospectiva",
+      titulo: "Para Sempre",
+      icone: <FaInfinity className="w-6 h-6" />,
+      descricao: "Para acompanhar o crescimento de novas memórias.",
+      recomendado: true,
+      precoAntigo: "R$ 24,90",
+      precoAtual: "R$ 19,90",
+      periodo: "uma vez",
+      recursos: [
+        { rotulo: "Disponível", valor: "Eternamente" },
+        { rotulo: "Editável", valor: "Eternamente" },
+      ],
+    },
+  ];
 
-    const planos = [
-        {
-            titulo: "Para sempre",
-            descricao: "Esse plano é vitalício, não precisa renovar.",
-            recomendado: true,
-            precoAntigo: "R$ 50,00",
-            precoAtual: "R$ 25,00",
-            periodo: "uma vez",
-            recursos: [
-                { text: "Texto dedicado", ativo: true },
-                { text: "Contador em tempo real", ativo: true, destaque: true },
-                { text: "Data de início", ativo: true },
-                { text: "QR Code exclusivo", ativo: true, destaque: true },
-                { text: "Máximo de 15 imagens", ativo: true },
-                { text: "Com música", ativo: true, destaque: true },
-                { text: "Fundo dinâmico", ativo: true },
-                { text: "Com animações exclusivas", ativo: true, destaque: true },
-                { text: "URL personalizada", ativo: true },
-                { text: "Suporte 24 horas", ativo: true, destaque: true },
-            ],
-        },
-        {
-            titulo: "Padrão",
-            descricao: "Esse plano possui acesso por 24 horas.",
-            recomendado: false,
-            precoAntigo: "R$ 40,00",
-            precoAtual: "R$ 20,00",
-            periodo: "uma vez",
-            recursos: [
-                { text: "Texto dedicado", ativo: true },
-                { text: "Contador em tempo real", ativo: true, destaque: true },
-                { text: "Data de início", ativo: true },
-                { text: "QR Code exclusivo", ativo: true, destaque: true },
-                { text: "Máximo de 3 imagens", ativo: true },
-                { text: "Sem música", ativo: false, destaque: true },
-                { text: "Sem retrospectiva", ativo: false },
-                { text: "Permite edição após feito", ativo: false, destaque: true },
-                { text: "URL personalizada", ativo: true },
-                { text: "Suporte 24 horas", ativo: true, destaque: true },
-            ],
-        },
-    ];
+  return (
+    <div className="w-full flex justify-center pt-20 pb-16 md:pb-24">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-12">
+        {planos.map((plano, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.12 }}
+            className="relative"
+          >
+            {/* Espaço reservado para o coala (só no plano recomendado) */}
+            {plano.recomendado && IMG_COALA_RECOMENDADO && (
+              <img
+                src={IMG_COALA_RECOMENDADO}
+                alt="Coala mascote do HeartCode"
+                className="pointer-events-none absolute -top-16 right-4 z-10 w-24 sm:w-28 md:w-32 drop-shadow-lg motion-safe:animate-float"
+                style={{ animationDuration: "4s" }}
+              />
+            )}
 
-    return (
-        <div className="bg-[#FAFAFA] min-h-screen flex justify-center items-center px-6 py-16">
-            <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-12">
-                {planos.map((plano, index) => (
-                    <div
-                        key={index}
-                        className={`p-8 rounded-2xl border-2 flex flex-col gap-6 bg-white shadow-sm ${
-                            plano.recomendado ? "border-[#e687cd]" : "border-gray-200"
-                        }`}
-                    >
-                        {plano.recomendado && (
-                            <span className="bg-[#e687cd] text-white px-3 py-1 rounded-full text-sm w-max">
-                                ⭐ Recomendado
-                            </span>
-                        )}
-                        <h2 className="text-2xl font-bold text-[#e687cd]">{plano.titulo}</h2>
-                        <p className="text-gray-400">{plano.descricao}</p>
+            <div
+              className={`group h-full p-6 md:p-8 rounded-3xl border-2 border-[#f4b8c1] bg-white flex flex-col gap-4 text-left transition-all duration-300 hover:-translate-y-1 ${
+                plano.recomendado
+                  ? "shadow-[7px_7px_0_#f0a3b1] hover:shadow-[10px_10px_0_#f0a3b1]"
+                  : "shadow-[7px_7px_0_#f4c4cc] hover:shadow-[10px_10px_0_#f4c4cc]"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-[#e9b8bf] text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                  {plano.icone}
+                </div>
+                <div className="flex flex-col items-start gap-1">
+                  {plano.recomendado && (
+                    <span className="rounded-full bg-[#b5172b] px-3 py-0.5 text-xs font-semibold text-white">
+                      ⭐ Recomendado
+                    </span>
+                  )}
+                  <span className="text-sm text-[#5a4f55] leading-none">
+                    {plano.rotulo}
+                  </span>
+                  <h2 className="text-2xl font-bold text-[#8b1022] leading-none">
+                    {plano.titulo}
+                  </h2>
+                </div>
+              </div>
 
-                        <ul className="flex flex-col gap-2">
-                            {plano.recursos.map((recurso, i) => (
-                                <li
-                                    key={i}
-                                    className={`flex items-center gap-2 text-left ${
-                                        recurso.destaque ? "font-bold" : ""
-                                    } ${recurso.ativo ? "text-gray-800" : "text-gray-300 line-through"}`}
-                                >
-                                    {recurso.ativo
-                                        ? <FaCheck className="shrink-0" color="#22c55e" />
-                                        : <FaTimes className="shrink-0" color="#f87171" />
-                                    }
-                                    {recurso.text}
-                                </li>
-                            ))}
-                        </ul>
+              <p className="text-[#5a4f55] text-sm">{plano.descricao}</p>
 
-                        <div className="mt-4">
-                            <span className="text-gray-400 line-through">{plano.precoAntigo}</span>
-                            <h3 className="text-3xl font-bold text-gray-800">
-                                {plano.precoAtual} <span className="text-gray-400 text-base">/{plano.periodo}</span>
-                            </h3>
-                        </div>
-
-                        <Link to="/criar" className="mt-auto bg-[#e687cd] hover:bg-pink-400 text-white py-3 rounded-lg font-bold cursor-pointer transition-colors">
-                            Criar minha página
-                        </Link>
-                    </div>
+              <div className="flex flex-col gap-1 text-sm text-[#2b2328]">
+                {plano.recursos.map((item) => (
+                  <div key={item.rotulo} className="flex items-baseline gap-2">
+                    <span>{item.rotulo}</span>
+                    <span className="flex-1 border-b border-dotted border-[#cfa5ad]" />
+                    <span className="font-bold">{item.valor}</span>
+                  </div>
                 ))}
+              </div>
+
+              <div className="pt-4">
+                <span className="text-xs text-gray-400 line-through">
+                  {plano.precoAntigo}
+                </span>
+                <h3 className="text-4xl font-bold text-[#2b2328]">
+                  {plano.precoAtual}
+                  <span className="text-gray-400 text-base font-semibold">
+                    /{plano.periodo}
+                  </span>
+                </h3>
+              </div>
+
+              <Link
+                to="/criar"
+                className={`mt-auto inline-flex items-center justify-center gap-2 rounded-xl py-3 font-bold transition-all duration-200 hover:translate-y-[1px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5172b] ${
+                  plano.recomendado
+                    ? "bg-[#b5172b] text-white shadow-[0_4px_0_#7a0c1c] hover:bg-[#9f1239] hover:shadow-[0_3px_0_#7a0c1c]"
+                    : "border-2 border-[#f4b8c1] bg-white text-[#8b1022] shadow-[0_4px_0_#f0a3b1] hover:bg-[#fff5f7] hover:shadow-[0_3px_0_#f0a3b1]"
+                }`}
+              >
+                Criar minha página
+                <FaArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
             </div>
-        </div>
-    );
+          </motion.div>
+        ))}
+
+        {/* Novidade: Scrapbook (ocupa a largura toda, abaixo dos dois planos) */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.24 }}
+          className="relative md:col-span-2 mt-6 md:mt-4"
+        >
+          <div className="group relative p-6 md:p-8 rounded-3xl border-2 border-[#f4b8c1] bg-white shadow-[7px_7px_0_#f4c4cc] transition-all duration-300 hover:-translate-y-1 hover:shadow-[10px_10px_0_#f4c4cc]">
+            {/* Espaço reservado para o coala da novidade */}
+            {IMG_COALA_NOVIDADE && (
+              <img
+                src={IMG_COALA_NOVIDADE}
+                alt="Coala segurando a bandeira Novidade"
+                className="pointer-events-none relative z-10 mx-auto -mt-24 mb-2 w-36 drop-shadow-lg motion-safe:animate-float md:absolute md:left-12 md:bottom-2 md:mx-0 md:mt-0 md:mb-0 md:w-56"
+                style={{ animationDuration: "5s" }}
+              />
+            )}
+
+            <div
+              className={`flex flex-col gap-4 text-left md:w-1/2 ${
+                IMG_COALA_NOVIDADE ? "md:ml-auto" : "md:mx-auto"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-[#e9b8bf] text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                  <FaBookOpen className="w-6 h-6" />
+                </div>
+                <div className="flex flex-col items-start gap-1">
+                  <span className="text-sm text-[#5a4f55] leading-none">
+                    Scrapbook
+                  </span>
+                  <h2 className="text-2xl font-bold text-[#8b1022] leading-none">
+                    Para Sempre
+                  </h2>
+                </div>
+              </div>
+
+              <p className="text-[#5a4f55] text-sm">
+                Um álbum completo para guardar seus melhores momentos.
+              </p>
+
+              <div className="flex flex-col gap-1 text-sm text-[#2b2328]">
+                {[
+                  { rotulo: "Disponível", valor: "Eternamente" },
+                  { rotulo: "Editável", valor: "Eternamente" },
+                ].map((item) => (
+                  <div key={item.rotulo} className="flex items-baseline gap-2">
+                    <span>{item.rotulo}</span>
+                    <span className="flex-1 border-b border-dotted border-[#cfa5ad]" />
+                    <span className="font-bold">{item.valor}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-4">
+                <span className="text-xs text-gray-400 line-through">
+                  R$ 39,90
+                </span>
+                <h3 className="text-4xl font-bold text-[#2b2328]">
+                  R$ 29,90
+                  <span className="text-gray-400 text-base font-semibold">
+                    /uma vez
+                  </span>
+                </h3>
+              </div>
+
+              <Link
+                to="/criar"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#f4b8c1] bg-white py-3 font-bold text-[#8b1022] shadow-[0_4px_0_#f0a3b1] transition-all duration-200 hover:translate-y-[1px] hover:bg-[#fff5f7] hover:shadow-[0_3px_0_#f0a3b1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5172b]"
+              >
+                Crie o seu agora
+                <FaArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
 }

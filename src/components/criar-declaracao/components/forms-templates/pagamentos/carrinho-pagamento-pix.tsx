@@ -42,7 +42,7 @@ interface PixResponse {
   status: string;
 }
 
-const API_BASE = "https://lovepage-backend.onrender.com/api/payment";
+const API_BASE = "https://lovepage-backend-4cfi.onrender.com/api/payment";
 const POLL_INTERVAL_MS = 3000;
 
 // ─── componente ──────────────────────────────────────────────────────────────

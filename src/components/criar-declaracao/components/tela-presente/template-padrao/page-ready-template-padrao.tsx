@@ -30,7 +30,21 @@ import { EnigmaView } from "../animacoes-secao-template/enigma/enigma-secao";
 
 export type TipoPresenteado = "CASAL" | "FILHO_E_MAE" | "FILHA_E_MAE";
 
-// ── Label e emoji de cada seção ──────────────────────────────────────────────
+//COR DOS BACKGROUNDS DE CADA SESSÃO
+const SECTION_BACKGROUNDS: Record<string, string> = {
+  timeline: "linear-gradient(180deg, #..., #...)",
+
+  wheel: "linear-gradient(180deg, #..., #...)",
+
+  gallery: "linear-gradient(180deg, #..., #...)",
+
+  enigma: "linear-gradient(180deg, #ff6ba0 0%, #f43f77 55%, #d91e5c 100%)",
+
+  quiz: "linear-gradient(180deg, #..., #...)",
+
+  ultima: "linear-gradient(180deg, #e91e8c, #c21870)",
+};
+
 const SECTION_META: Record<
   SectionType,
   { label: string; emoji: React.ReactNode }
@@ -39,7 +53,10 @@ const SECTION_META: Record<
   wheel: { label: "Roleta de Aventuras", emoji: <FaRandom /> },
   gallery: { label: "Nossa Galeria", emoji: <FiImage /> },
   enigma: { label: "O que eu amo em você", emoji: <IoExtensionPuzzleSharp /> },
-  quiz: { label: "Quanto Você Me Conhece?", emoji: <HiMiniQuestionMarkCircle /> },
+  quiz: {
+    label: "Quanto Você Me Conhece?",
+    emoji: <HiMiniQuestionMarkCircle />,
+  },
   time: { label: "", emoji: <FaTimeline /> },
 };
 
@@ -102,7 +119,10 @@ export function RetrospectiveModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex flex-col bg-gray-950"
+      className="fixed inset-0 z-50 flex flex-col"
+      style={{
+        background: SECTION_BACKGROUNDS[secao] || "#e91e8c",
+      }}
     >
       {/* ── Barra de progresso (stories) ── */}
       <div className="flex gap-1.5 px-4 pt-4 pb-2">
@@ -112,7 +132,7 @@ export function RetrospectiveModal({
             className="flex-1 h-[3px] rounded-full bg-white/20 overflow-hidden"
           >
             <motion.div
-              className="h-full bg-pink-400 rounded-full"
+              className="h-full bg-white rounded-full"
               initial={{ width: i < secaoAtual ? "100%" : "0%" }}
               animate={{
                 width:
@@ -124,15 +144,29 @@ export function RetrospectiveModal({
         ))}
       </div>
 
-      {/* ── Header da seção ── */}
+      {/* ── Header da marca e seção ── */}
       <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">{meta.emoji}</span>
-          <span className="text-white font-bold text-sm">{meta.label}</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <FaHeart className="text-white shrink-0" size={17} />
+          <span className="text-white/40 text-xs shrink-0">—</span>
+
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={secao}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.2 }}
+              className="font-extrabold text-xs tracking-wider text-white shrink-0"
+            >
+              {meta.label.toUpperCase()}
+            </motion.span>
+          </AnimatePresence>
         </div>
+
         <button
           onClick={onClose}
-          className="text-white/50 hover:text-white transition-colors p-1"
+          className="text-white/50 hover:text-white transition-colors p-1 ml-2 shrink-0"
         >
           <FaTimes size={18} />
         </button>
@@ -176,18 +210,26 @@ export function RetrospectiveModal({
         <button
           onClick={anterior}
           disabled={secaoAtual === 0}
-          className="text-white/40 disabled:opacity-20 hover:text-white transition-colors px-4 py-2 rounded-xl text-sm font-semibold"
+          className="text-white bg-white/10 border border-white/20
+      hover:bg-white/20 hover:border-white/40
+      disabled:opacity-30 disabled:cursor-not-allowed
+      transition-all px-5 py-2.5 rounded-xl text-sm font-semibold
+      backdrop-blur-sm"
         >
           ← Anterior
         </button>
 
-        <span className="text-white/30 text-xs font-medium">
+        <span className="text-white/60 text-xs font-medium">
           {secaoAtual + 1} / {total}
         </span>
 
         <button
           onClick={proximo}
-          className="flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-pink-500/30 hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2
+      text-white bg-white/10 border border-white/20
+      hover:bg-white/20 hover:border-white/40
+      font-bold px-5 py-2.5 rounded-xl text-sm
+      backdrop-blur-sm transition-all"
         >
           {isUltima ? (
             <>

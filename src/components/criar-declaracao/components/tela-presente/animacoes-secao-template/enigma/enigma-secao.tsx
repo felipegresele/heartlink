@@ -37,9 +37,6 @@ const DRAG_VELOCIDADE = 450;
 const DRAG_FRACAO = 0.25;
 const TRAVAMENTO_MS = 1600;
 
-// ════════════════════════════════════════════════════════════════════════════
-// LACRE
-// ════════════════════════════════════════════════════════════════════════════
 function Lacre({ size }: { size: number }) {
   return (
     <div
@@ -201,7 +198,8 @@ function Pontos({
           className="h-1.5 rounded-full transition-[width,background-color]"
           style={{
             width: i === idx ? 24 : 6,
-            backgroundColor: i === idx ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.45)",
+            backgroundColor:
+              i === idx ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.45)",
             cursor: desabilitado ? "default" : "pointer",
           }}
         />
@@ -268,8 +266,12 @@ function CartaNoTrilho({
   reduzido: boolean;
 }) {
   const d = useTransform(trilhoX, (v) => (v + desloc) / step);
-  const escala = useTransform(d, (dv) => Math.max(0.64, 1 - 0.18 * Math.abs(dv)));
-  const opacidade = useTransform(d, (dv) => Math.max(0, 1 - 0.65 * Math.abs(dv)));
+  const escala = useTransform(d, (dv) =>
+    Math.max(0.64, 1 - 0.18 * Math.abs(dv)),
+  );
+  const opacidade = useTransform(d, (dv) =>
+    Math.max(0, 1 - 0.65 * Math.abs(dv)),
+  );
   const rotacao = useTransform(d, (dv) => Math.max(-4, Math.min(4, 4 * dv)));
   const yDescida = useTransform(d, (dv) => 10 * Math.abs(dv));
   const zIndex = useTransform(d, (dv) => 50 - Math.round(Math.abs(dv) * 10));
@@ -335,7 +337,8 @@ function Carta({
   reduzido: boolean;
 }) {
   const palavras = item.texto.split(" ");
-  const tamanhoFonte = item.texto.length > 90 ? 22 : item.texto.length > 45 ? 26 : 30;
+  const tamanhoFonte =
+    item.texto.length > 90 ? 22 : item.texto.length > 45 ? 26 : 30;
 
   return (
     <div className="relative" style={{ width: largura, aspectRatio: "3 / 4" }}>
@@ -384,9 +387,7 @@ function Carta({
                 key={i}
                 className="mr-[0.26em] inline-block"
                 initial={{ opacity: 0, y: 10 }}
-                animate={
-                  aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
-                }
+                animate={aberta ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                 transition={
                   aberta
                     ? { delay: 1.2 + i * 0.05, duration: 0.35 }
@@ -441,7 +442,10 @@ function Carta({
         {/* linhas de "endereço" no rodapé */}
         <div className="absolute inset-x-[12%] bottom-[10%] space-y-3">
           {[0, 1, 2].map((n) => (
-            <div key={n} style={{ borderBottom: "1px dashed rgba(42,22,48,.12)" }} />
+            <div
+              key={n}
+              style={{ borderBottom: "1px dashed rgba(42,22,48,.12)" }}
+            />
           ))}
         </div>
 
@@ -532,10 +536,8 @@ function Carta({
           style={{ left: "50%", top: "56%" }}
         >
           {Array.from({ length: 10 }).map((_, i) => {
-            const angulo =
-              (i / 10) * Math.PI * 2 + Math.sin(i * 7.3) * 0.25;
-            const distancia =
-              85 + (i % 3) * 22 + Math.sin(i * 3.1) * 12;
+            const angulo = (i / 10) * Math.PI * 2 + Math.sin(i * 7.3) * 0.25;
+            const distancia = 85 + (i % 3) * 22 + Math.sin(i * 3.1) * 12;
             return (
               <motion.span
                 key={i}
@@ -575,6 +577,10 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
   const direcaoRef = useRef<1 | -1>(1);
   const palcoRef = useRef<HTMLDivElement>(null);
 
+  const TEXTO_INTRO =
+    "Cada carta guarda uma lembrança nossa, escondida do resto do mundo";
+  const [textoDigitado, setTextoDigitado] = useState("");
+
   // Reserva fixa para o chrome do template (barra de progresso + header + nav + paddings)
   const RESERVA_CHROME = 200;
 
@@ -596,10 +602,38 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
     return () => ro.disconnect();
   }, []);
 
+  // Efeito máquina de escrever ao abrir a seção
+  useEffect(() => {
+    setTextoDigitado("");
+
+    if (reduzido) {
+      setTextoDigitado(TEXTO_INTRO);
+      return;
+    }
+
+    let indice = 0;
+
+    const intervalo = window.setInterval(() => {
+      indice++;
+
+      setTextoDigitado(TEXTO_INTRO.slice(0, indice));
+
+      if (indice >= TEXTO_INTRO.length) {
+        window.clearInterval(intervalo);
+      }
+    }, 35);
+
+    return () => window.clearInterval(intervalo);
+  }, [reduzido]);
+
   // Medidas derivadas do palco (definidas antes dos efeitos que as usam)
   const cardW =
     medida.largura > 0
-      ? Math.min(medida.largura * 0.72, 300, Math.max(0, (medida.altura - 120) * 0.75))
+      ? Math.min(
+          medida.largura * 0.72,
+          300,
+          Math.max(0, (medida.altura - 120) * 0.75),
+        )
       : 300;
   const step = cardW + GAP_CARTA;
   const tamanhoFonte = Math.round(Math.min(84, cardW * 0.3));
@@ -664,8 +698,7 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
     <div
       className="flex w-full flex-col items-center overflow-hidden rounded-[28px] px-3 py-4"
       style={{
-        minHeight:
-          janela.altura > 0 ? janela.altura - RESERVA_CHROME : 520,
+        minHeight: janela.altura > 0 ? janela.altura - RESERVA_CHROME : 520,
         background: FUNDO_PALCO,
       }}
     >
@@ -722,30 +755,30 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
               navegar(prox);
             }}
           >
-          {/* âncora central: o box da carta centralizada */}
-          <div
-            className="absolute left-1/2 top-1/2"
-            style={{
-              width: cardW,
-              height: Math.round(cardW * (4 / 3)),
-              transform: "translate(-50%, -50%)",
-            }}
-          >
-            {items.map((item, i) => (
-              <CartaNoTrilho
-                key={item.id}
-                item={item}
-                desloc={i * step}
-                trilhoX={trilhoX}
-                step={step}
-                largura={cardW}
-                podeAbrir={i === idx && !travado}
-                aberta={abertas.has(item.id)}
-                aoAbrir={() => marcarAberta(item.id)}
-                atrasoEntrada={0.06 * i}
-                reduzido={!!reduzido}
-              />
-            ))}
+            {/* âncora central: o box da carta centralizada */}
+            <div
+              className="absolute left-1/2 top-1/2"
+              style={{
+                width: cardW,
+                height: Math.round(cardW * (4 / 3)),
+                transform: "translate(-50%, -50%)",
+              }}
+            >
+              {items.map((item, i) => (
+                <CartaNoTrilho
+                  key={item.id}
+                  item={item}
+                  desloc={i * step}
+                  trilhoX={trilhoX}
+                  step={step}
+                  largura={cardW}
+                  podeAbrir={i === idx && !travado}
+                  aberta={abertas.has(item.id)}
+                  aoAbrir={() => marcarAberta(item.id)}
+                  atrasoEntrada={0.06 * i}
+                  reduzido={!!reduzido}
+                />
+              ))}
             </div>
           </motion.div>
         </div>
@@ -835,8 +868,20 @@ export function EnigmaView({ items }: { items: RetrospectiveData["enigma"] }) {
             >
               Coisas que só nós entendemos
             </p>
-            <p className="mt-1.5 max-w-[85%] text-[13px] font-semibold leading-snug text-white/85">
-              Cada carta guarda uma lembrança nossa, escondida do resto do mundo
+            <p className="mt-1.5 max-w-[85%] text-[13px] font-semibold leading-snug text-white/85 min-h-[38px]">
+              {textoDigitado}
+              {textoDigitado.length < TEXTO_INTRO.length && (
+                <motion.span
+                  animate={{ opacity: [1, 0, 1] }}
+                  transition={{
+                    duration: 0.7,
+                    repeat: Infinity,
+                  }}
+                  className="inline-block ml-0.5"
+                >
+                  |
+                </motion.span>
+              )}
             </p>
           </motion.div>
         )}

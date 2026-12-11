@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   FaChevronRight,
   FaHeart,
-  FaLock,
-  FaLockOpen,
   FaRandom,
   FaRedo,
   FaTimes,
@@ -244,123 +242,6 @@ export function RetrospectiveModal({
         </button>
       </div>
     </motion.div>
-  );
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-// SEÇÕES INTERNAS
-// ════════════════════════════════════════════════════════════════════════════
-
-const ROTATIONS = ["-3deg", "2.5deg", "-2deg", "3deg", "-1.5deg", "2deg"];
-
-function PolaroidCardImgEsquerda({
-  item,
-  rotation,
-}: {
-  item: RetrospectiveData["timeline"][0];
-  rotation: string;
-}) {
-  return (
-    <div
-      className="bg-white p-2 pb-7 shadow-2xl transition-transform duration-300 hover:rotate-0 hover:scale-105"
-      style={{ transform: `rotate(${rotation})`, maxWidth: "140px" }}
-    >
-      {item.imagem && (
-        <img
-          src={item.imagem}
-          alt={item.titulo}
-          className="w-full object-cover mt-2"
-          style={{ height: "120px" }}
-        />
-      )}
-      {item.descricao && (
-        <p
-          className="text-gray-700 text-center mt-2 leading-tight"
-          style={{
-            fontFamily: "'Caveat', cursive",
-            fontSize: "14px",
-            fontWeight: "bold",
-          }}
-        >
-          {item.descricao}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PolaroidCardImgDireita({
-  item,
-  rotation,
-}: {
-  item: RetrospectiveData["timeline"][0];
-  rotation: string;
-}) {
-  return (
-    <div
-      className="bg-white p-2 pb-7 shadow-2xl transition-transform duration-300 hover:rotate-0 hover:scale-105 ml-15"
-      style={{ transform: `rotate(${rotation})`, maxWidth: "140px" }}
-    >
-      {item.imagem && (
-        <img
-          src={item.imagem}
-          alt={item.titulo}
-          className="w-full object-cover mt-2"
-          style={{ height: "120px" }}
-        />
-      )}
-      {item.descricao && (
-        <p
-          className="text-gray-700 text-center mt-2 leading-tight"
-          style={{
-            fontFamily: "'Caveat', cursive",
-            fontSize: "14px",
-            fontWeight: "bold",
-          }}
-        >
-          {item.descricao}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function TextBlock({
-  item,
-  align,
-}: {
-  item: RetrospectiveData["timeline"][0];
-  align: "left" | "right";
-}) {
-  return (
-    <div
-      className={`flex flex-col gap-1 ${
-        align === "right" ? "items-start text-left" : "items-end text-right"
-      }`}
-    >
-      <div
-        className={`flex items-center gap-1.5 ${
-          align === "right" ? "flex-row" : "flex-row-reverse"
-        }`}
-      >
-        <p
-          className="font-bold"
-          style={{
-            color: "#ff4d88",
-            fontFamily: "'Playfair Display', serif",
-            marginLeft: 30,
-            fontSize: 20,
-          }}
-        >
-          {item.titulo}
-        </p>
-      </div>
-      {item.descricao && (
-        <p className="text-white/50 text-xs leading-snug max-w-[110px] text-[20px] ml-5">
-          {item.descricao}
-        </p>
-      )}
-    </div>
   );
 }
 

@@ -22,7 +22,7 @@ export function RegrasComoFunciona() {
 
   return (
     <div className="text-center py-12 bg-[#FAFAFA] text-black">
-      <h1 className="text-4xl md:text-5xl font-bold mb-4">Como funciona?</h1>
+      <h2 className="text-4xl md:text-5xl font-bold mb-4">Como funciona?</h2>
       <p className="max-w-2xl mx-auto text-gray-500 mb-12">
         Crie momentos únicos e eternize suas memórias especiais com nossa
         plataforma. Em apenas três passos simples, você pode criar uma

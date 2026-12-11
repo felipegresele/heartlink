@@ -19,9 +19,10 @@ export function LoginModal({ fecharModal }: LoginModalProps) {
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
       <div className="bg-[#FAFAFA] border border-gray-300 p-8 rounded-2xl shadow-2xl w-full max-w-md transform transition-all">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-extrabold text-black tracking-tight">HeartCode</h1>
+          <h2 className="text-2xl font-extrabold text-black tracking-tight">HeartCode</h2>
           <button
             onClick={fecharModal}
+            aria-label="Fechar"
             className="p-1 hover:bg-gray-200 rounded-full transition-colors"
           >
             <IoClose size={24} className="text-gray-400 hover:text-black" />

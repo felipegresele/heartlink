@@ -279,9 +279,9 @@ export default function SecaoTempadrao() {
 
       {/* Título da seção */}
       <div style={{ textAlign: "center", marginBottom: "40px" }}>
-        <h1 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 800, color: "#1a1a1a", fontFamily: "'Playfair Display', serif" }}>
+        <h2 style={{ fontSize: "clamp(28px, 5vw, 42px)", fontWeight: 800, color: "#1a1a1a", fontFamily: "'Playfair Display', serif" }}>
           Conheça os <span style={{ color: "#e687cd" }}>Temas</span>
-        </h1>
+        </h2>
         <p style={{ color: "#9A8A8D", fontSize: "16px", marginTop: "10px" }}>
           Simples, elegante e cheio de amor. Escolha o estilo perfeito para a sua declaração.
         </p>

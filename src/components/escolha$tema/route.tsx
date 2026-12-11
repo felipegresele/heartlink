@@ -7,9 +7,9 @@ export function EscolhaTema() {
     <div className="text-white bg-[#FAFAFA] text-center justify-center text-black flex flex-col">
       <SecaoTempadrao />
       <div className="justify-center text-center">
-        <h1 className="text-black text-4xl md:text-5xl font-extrabold">
+        <h2 className="text-black text-4xl md:text-5xl font-extrabold">
           O que é a <span className="text-[#e687cd]">Sessão Retrospectiva</span>
-        </h1>
+        </h2>
         <p className="text-gray-500 text-md max-w-2xl mx-auto mt-5">
           Ao ativar a Retrospectiva, você adiciona seções interativas e
           emocionantes ao seu presente — galeria, linha do tempo, roleta de

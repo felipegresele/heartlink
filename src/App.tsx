@@ -29,7 +29,7 @@ function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      {children}
+      <main id="conteudo">{children}</main>
       <Footer />
     </>
   );

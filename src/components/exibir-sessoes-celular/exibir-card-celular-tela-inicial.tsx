@@ -394,8 +394,8 @@ export default function ExibirCardCelularesTelaInicial() {
             <video key={active.video} src={active.video} autoPlay loop muted playsInline />
           </div>
 
-          <button className="arrow-btn left" onClick={prev}>‹</button>
-          <button className="arrow-btn right" onClick={next}>›</button>
+          <button className="arrow-btn left" onClick={prev} aria-label="Tema anterior">‹</button>
+          <button className="arrow-btn right" onClick={next} aria-label="Próximo tema">›</button>
         </div>
 
         {/* ===== RIGHT: INFO ===== */}

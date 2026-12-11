@@ -8,9 +8,9 @@ export function Faqs() {
             <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div>
                     <span className="text-xl font-semibold">F.A.Q</span>
-                    <h1 className="text-4xl md:text-5xl font-extrabold mt-4 text-[#e687cd]">
+                    <h2 className="text-4xl md:text-5xl font-extrabold mt-4 text-[#e687cd]">
                         Perguntas Frequentes
-                    </h1>
+                    </h2>
                     <p className="text-black mt-4">
                         Aqui estão algumas perguntas frequentes para ajudar você a entender
                         melhor a{" "}

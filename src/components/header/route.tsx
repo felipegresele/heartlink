@@ -62,7 +62,7 @@ export function Header() {
           className={`flex items-center z-[1001] transition-opacity duration-300 ${menuAberto ? "opacity-0 pointer-events-none" : "opacity-100"}`}
         >
           <Link to="/">
-            <img src={imgLogo} className="max-w-[200px]" />
+            <img src={imgLogo} alt="HeartCode – página inicial" className="max-w-[200px]" />
           </Link>
         </div>
 
@@ -133,12 +133,16 @@ export function Header() {
         <button
           className="md:hidden text-black z-[1001] p-2"
           onClick={() => setMenuAberto(!menuAberto)}
+          aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuAberto}
+          aria-controls="menu-mobile"
         >
           {menuAberto ? <FiX size={30} /> : <FiMenu size={30} />}
         </button>
 
         {/* Mobile Menu */}
         <div
+          id="menu-mobile"
           className={`
             fixed inset-0 bg-[#FAFAFA] flex flex-col p-6 pt-24 gap-8 transition-transform duration-300 md:hidden z-[1000]
             ${menuAberto ? "translate-x-0" : "translate-x-full"}

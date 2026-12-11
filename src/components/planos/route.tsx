@@ -10,9 +10,9 @@ export function Planos() {
       <span className="inline-block rounded-full bg-white px-5 py-2 text-xs font-bold text-[#b5172b] border border-[#f4b8c1] shadow-[0_3px_0_#f4b8c1]">
         Nossos Planos
       </span>
-      <h1 className="mt-5 text-3xl md:text-5xl font-medium leading-tight text-[#2b2328]">
+      <h2 className="mt-5 text-3xl md:text-5xl font-medium leading-tight text-[#2b2328]">
         Um <span className="text-[#b5172b]">único pagamento</span>, nenhum custo recorrente.
-      </h1>
+      </h2>
       <p className="mt-4 max-w-xl text-[#3a3036]">
         Escolha o plano ideal para você criar sua página personalizada. Você
         pode escolher entre os planos abaixo.
@@ -92,9 +92,9 @@ function PlanoPageContent() {
                   <span className="text-sm text-[#5a4f55] leading-none">
                     {plano.rotulo}
                   </span>
-                  <h2 className="text-2xl font-bold text-[#8b1022] leading-none">
+                  <h3 className="text-2xl font-bold text-[#8b1022] leading-none">
                     {plano.titulo}
-                  </h2>
+                  </h3>
                 </div>
               </div>
 
@@ -114,12 +114,12 @@ function PlanoPageContent() {
                 <span className="text-xs text-gray-400 line-through">
                   {plano.precoAntigo}
                 </span>
-                <h3 className="text-4xl font-bold text-[#2b2328]">
+                <p className="text-4xl font-bold text-[#2b2328]">
                   {plano.precoAtual}
                   <span className="text-gray-400 text-base font-semibold">
                     /{plano.periodo}
                   </span>
-                </h3>
+                </p>
               </div>
 
               <Link
@@ -176,9 +176,9 @@ function PlanoPageContent() {
                   <span className="text-sm text-[#5a4f55] leading-none">
                     Scrapbook
                   </span>
-                  <h2 className="text-2xl font-bold text-[#8b1022] leading-none">
+                  <h3 className="text-2xl font-bold text-[#8b1022] leading-none">
                     Para Sempre
-                  </h2>
+                  </h3>
                 </div>
               </div>
 
@@ -203,12 +203,12 @@ function PlanoPageContent() {
                 <span className="text-xs text-gray-400 line-through">
                   R$ 39,90
                 </span>
-                <h3 className="text-4xl font-bold text-[#2b2328]">
+                <p className="text-4xl font-bold text-[#2b2328]">
                   R$ 29,90
                   <span className="text-gray-400 text-base font-semibold">
                     /uma vez
                   </span>
-                </h3>
+                </p>
               </div>
 
               <Link

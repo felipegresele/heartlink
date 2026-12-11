@@ -115,7 +115,7 @@ export function BoasVindas() {
           <div className="absolute -inset-4 rounded-[3rem] bg-gradient-to-br from-pink-200 via-fuchsia-100 to-pink-300 opacity-40 blur-md" />
           <img
             src={imgCelular}
-            alt="Exemplo de página"
+            alt="Exemplos de páginas-presente criadas no HeartCode, exibidas em celulares"
             className="relative z-10 w-[320px] sm:w-[420px] md:w-[500px] lg:w-[560px] rounded-3xl drop-shadow-2xl"
           />
         </div>

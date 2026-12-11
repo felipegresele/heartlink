@@ -136,8 +136,6 @@ function TestimonialCard({ item }: TestimonialCardProps): JSX.Element {
 }
 
 export default function Testimonials(): JSX.Element {
-  // duplicamos a lista para o loop ficar contínuo (sem "salto" no final)
-  const loop: Testimonial[] = [...testimonials, ...testimonials];
 
   return (
     <section className="bg-pink-50/40 px-6 py-20">
@@ -180,10 +178,23 @@ export default function Testimonials(): JSX.Element {
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-pink-50 to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-pink-50 to-transparent" />
 
-        <div className="flex w-max gap-5 marquee-track">
-          {loop.map((item: Testimonial, i: number) => (
-            <TestimonialCard key={i} item={item} />
-          ))}
+        {/* Duas cópias lado a lado para o loop infinito; a segunda é escondida
+            de leitores de tela para os depoimentos não serem lidos duas vezes. */}
+        <div className="flex w-max marquee-track">
+          <ul className="flex gap-5 pr-5">
+            {testimonials.map((item: Testimonial, i: number) => (
+              <li key={i}>
+                <TestimonialCard item={item} />
+              </li>
+            ))}
+          </ul>
+          <ul className="flex gap-5 pr-5" aria-hidden="true">
+            {testimonials.map((item: Testimonial, i: number) => (
+              <li key={i}>
+                <TestimonialCard item={item} />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

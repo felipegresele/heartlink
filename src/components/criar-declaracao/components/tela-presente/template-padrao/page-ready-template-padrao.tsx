@@ -27,12 +27,13 @@ import SpotifySingleScreen from "../../forms-templates/retrospectiva/efeito-tran
 import { UltimaSessaoRetrospectiva } from "../../forms-templates/retrospectiva/ultima-imagem-retrospectiva";
 import { HiMiniQuestionMarkCircle } from "react-icons/hi2";
 import { EnigmaView } from "../animacoes-secao-template/enigma/enigma-secao";
+import { TimelineView } from "../animacoes-secao-template/linha-do-tempo.tsx/linha-tempo-secao";
 
 export type TipoPresenteado = "CASAL" | "FILHO_E_MAE" | "FILHA_E_MAE";
 
 //COR DOS BACKGROUNDS DE CADA SESSÃO
 const SECTION_BACKGROUNDS: Record<string, string> = {
-  timeline: "linear-gradient(180deg, #..., #...)",
+  timeline: "linear-gradient(180deg, #3a3e45 0%, #2d3036 55%, #202328 100%)",
 
   wheel: "linear-gradient(180deg, #..., #...)",
 
@@ -362,74 +363,6 @@ function TextBlock({
     </div>
   );
 }
-
-function TimelineView({ items }: { items: RetrospectiveData["timeline"] }) {
-  if (!items.length)
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-white/30 gap-3">
-        <FiClock size={32} />
-        <p className="text-sm text-center">
-          Nenhum momento foi adicionado à linha do tempo ainda.
-        </p>
-      </div>
-    );
-
-  return (
-    <div className="relative pt-4 pb-2">
-      <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-pink-500 via-purple-500/60 to-transparent" />
-
-      {items.map((item, idx) => {
-        const isLeft = idx % 2 === 0;
-        const rotation = ROTATIONS[idx % ROTATIONS.length];
-
-        return (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, x: isLeft ? -30 : 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: idx * 0.06 }}
-            className="relative flex mb-10 items-center"
-          >
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-10 flex items-center justify-center"
-              style={{
-                width: "24px",
-                height: "24px",
-                background:
-                  "radial-gradient(circle, rgba(236,72,153,0.3) 0%, transparent 70%)",
-                borderRadius: "50%",
-              }}
-            >
-              <FaHeart size={12} className="text-pink-400 drop-shadow" />
-            </div>
-
-            {isLeft ? (
-              <>
-                <div className="w-[calc(50%-20px)] flex justify-end pr-4">
-                  <PolaroidCardImgEsquerda item={item} rotation={rotation} />
-                </div>
-                <div className="w-[calc(50%-20px)] pl-5">
-                  <TextBlock item={item} align="right" />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="w-[calc(50%-20px)] pr-5 flex justify-end">
-                  <TextBlock item={item} align="left" />
-                </div>
-                <div className="w-[calc(50%-20px)] flex justify-start pl-4">
-                  <PolaroidCardImgDireita item={item} rotation={rotation} />
-                </div>
-              </>
-            )}
-          </motion.div>
-        );
-      })}
-    </div>
-  );
-}
-
-export { TimelineView };
 
 function WheelView({ items }: { items: RetrospectiveData["wheel"] }) {
   const [anguloAtual, setAnguloAtual] = useState(0);

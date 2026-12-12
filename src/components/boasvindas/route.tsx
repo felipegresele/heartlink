@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { FaHeartCircleExclamation } from "react-icons/fa6";
-import imgCelular from "../../img/hero-section.png";
+import imgCelular from "../../img/hero-section.webp";
 import { AvaliacoesDeslizando } from "../avaliacoes/card-avaliacoes";
 import { HiHeart } from "react-icons/hi2";
 

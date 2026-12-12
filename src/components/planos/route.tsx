@@ -1,8 +1,8 @@
 import { FaArrowRight, FaBookOpen, FaInfinity, FaRegClock } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import IMG_COALA_NOVIDADE from "../../img/mascote-fotos/cara-apaixonado.png";
-import IMG_COALA_RECOMENDADO from "../../img/mascote-fotos/coala_recomendado.png";
+import IMG_COALA_NOVIDADE from "../../img/mascote-fotos/cara-apaixonado.webp";
+import IMG_COALA_RECOMENDADO from "../../img/mascote-fotos/coala_recomendado.webp";
 
 export function Planos() {
   return (

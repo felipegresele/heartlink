@@ -1,11 +1,11 @@
 import { Star, MessageSquareQuote } from "lucide-react";
 import type { JSX } from "react";
-import casal1 from "../../img/carrosel-avaliacoes/casal1.jpg"
-import casal2 from "../../img/carrosel-avaliacoes/casal2.jpg"
-import casal3 from "../../img/carrosel-avaliacoes/casal3.jpg"
-import casal4 from "../../img/carrosel-avaliacoes/casal4.jpg"
-import casal5 from "../../img/carrosel-avaliacoes/casal5.jpg"
-import casal6 from "../../img/carrosel-avaliacoes/casal6.jpg"
+import casal1 from "../../img/carrosel-avaliacoes/casal1.webp"
+import casal2 from "../../img/carrosel-avaliacoes/casal2.webp"
+import casal3 from "../../img/carrosel-avaliacoes/casal3.webp"
+import casal4 from "../../img/carrosel-avaliacoes/casal4.webp"
+import casal5 from "../../img/carrosel-avaliacoes/casal5.webp"
+import casal6 from "../../img/carrosel-avaliacoes/casal6.webp"
 
 interface Testimonial {
   name: string;

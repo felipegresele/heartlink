@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import imgLogo from "../../../../img/mascote-fotos/cara-apaixonado.png";
-import imgTriste from "../../../../img/mascote-fotos/triste.png";
+import imgLogo from "../../../../img/mascote-fotos/cara-apaixonado.webp";
+import imgTriste from "../../../../img/mascote-fotos/triste.webp";
 
 interface Props {
   onPular?: () => void;

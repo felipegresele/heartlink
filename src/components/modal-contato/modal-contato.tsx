@@ -1,5 +1,5 @@
 import { useState } from "react";
-import imgLogo from "../../img/logo.png";
+import imgLogo from "../../img/logo.webp";
 import { IoIosRadioButtonOn, IoMdClose } from "react-icons/io";
 import { Accordion, Button } from "@mantine/core";
 

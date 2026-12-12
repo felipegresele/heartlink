@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { FiCloud, FiCamera } from "react-icons/fi";
 import { FaPalette, FaMusic } from "react-icons/fa";
-import imgEscrevendo from "../../img/mascote-fotos/nuvem.png"
-import imgPintura from "../../img/mascote-fotos/olhos-brilhando.png"
-import imgPensando from "../../img/mascote-fotos/pensando.png"
+import imgEscrevendo from "../../img/mascote-fotos/nuvem.webp"
+import imgPintura from "../../img/mascote-fotos/olhos-brilhando.webp"
+import imgPensando from "../../img/mascote-fotos/pensando.webp"
 
 interface RecursoCard {
   icon: React.ReactNode;

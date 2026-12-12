@@ -76,13 +76,6 @@ export const LIMITS = {
   quiz: 10,
 } as const;
  
-// Paleta de cores para os segmentos da roleta
-export const WHEEL_COLORS = [
-  "#FF6B9D", "#FF8E53", "#FFC857", "#A8E6CF",
-  "#88D8B0", "#6EC6FF", "#B39DDB", "#F48FB1",
-  "#FFCC80", "#80DEEA",
-];
-
 export interface BackendRetrospectiva {
   selectedSections: string[];
   efeitoTime: boolean,

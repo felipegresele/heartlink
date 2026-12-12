@@ -4,7 +4,6 @@ import {
   FaChevronRight,
   FaHeart,
   FaRandom,
-  FaRedo,
   FaTimes,
 } from "react-icons/fa";
 
@@ -12,7 +11,6 @@ import imgLogo from "../../../../../img/logo-nova.png";
 import MusicPlayerFooter from "../../music/exibir-musica";
 import ModalPresente from "../modal/modal-ver-presente";
 import {
-  WHEEL_COLORS,
   type RetrospectiveData,
   type SectionType,
 } from "../../../../../schema/retrospectiva";
@@ -26,6 +24,7 @@ import { UltimaSessaoRetrospectiva } from "../../forms-templates/retrospectiva/u
 import { HiMiniQuestionMarkCircle } from "react-icons/hi2";
 import { EnigmaView } from "../animacoes-secao-template/enigma/enigma-secao";
 import { TimelineView } from "../animacoes-secao-template/linha-do-tempo.tsx/linha-tempo-secao";
+import { WheelView } from "../animacoes-secao-template/roleta/roleta";
 
 export type TipoPresenteado = "CASAL" | "FILHO_E_MAE" | "FILHA_E_MAE";
 
@@ -33,7 +32,7 @@ export type TipoPresenteado = "CASAL" | "FILHO_E_MAE" | "FILHA_E_MAE";
 const SECTION_BACKGROUNDS: Record<string, string> = {
   timeline: "linear-gradient(180deg, #3a3e45 0%, #2d3036 55%, #202328 100%)",
 
-  wheel: "linear-gradient(180deg, #..., #...)",
+  wheel: "linear-gradient(180deg, #A30B0F 0%, #6E0407 100%)",
 
   gallery: "linear-gradient(180deg, #..., #...)",
 
@@ -176,6 +175,7 @@ export function RetrospectiveModal({
         <AnimatePresence mode="wait">
           <motion.div
             key={secao}
+            className="h-full"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
@@ -242,136 +242,6 @@ export function RetrospectiveModal({
         </button>
       </div>
     </motion.div>
-  );
-}
-
-function WheelView({ items }: { items: RetrospectiveData["wheel"] }) {
-  const [anguloAtual, setAnguloAtual] = useState(0);
-  const [girando, setGirando] = useState(false);
-  const [vencedor, setVencedor] = useState<string | null>(null);
-
-  if (!items.length) return null;
-
-  function girar() {
-    if (items.length < 2 || girando) return;
-    setGirando(true);
-    setVencedor(null);
-    const totalAngulo = anguloAtual + 5 * 360 + Math.random() * 360;
-    setAnguloAtual(totalAngulo);
-    setTimeout(() => {
-      const final = totalAngulo % 360;
-      const fatia = 360 / items.length;
-      const idx = Math.floor(((360 - final) % 360) / fatia) % items.length;
-      setVencedor(items[idx].texto);
-      setGirando(false);
-    }, 3600);
-  }
-
-  const cx = 150,
-    cy = 150,
-    r = 140;
-  const fatia = (2 * Math.PI) / items.length;
-
-  return (
-    <div className="flex flex-col items-center gap-6 pt-4">
-      <h1 className="font-bold text-xl">O que vamos fazer juntos?</h1>
-      <div className="relative">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full z-10">
-          <div className="w-0 h-0 border-l-[10px] border-r-[10px] border-t-[22px] border-l-transparent border-r-transparent border-t-white drop-shadow-lg" />
-        </div>
-        <motion.svg
-          width="300"
-          height="300"
-          viewBox="0 0 300 300"
-          animate={{ rotate: anguloAtual }}
-          transition={{ duration: 3.5, ease: [0.15, 0.9, 0.3, 1] }}
-        >
-          {items.map((item, i) => {
-            const startAngle = i * fatia - Math.PI / 2;
-            const endAngle = startAngle + fatia;
-            const x1 = cx + r * Math.cos(startAngle);
-            const y1 = cy + r * Math.sin(startAngle);
-            const x2 = cx + r * Math.cos(endAngle);
-            const y2 = cy + r * Math.sin(endAngle);
-            const largeArc = fatia > Math.PI ? 1 : 0;
-            const midAngle = startAngle + fatia / 2;
-            const tx = cx + r * 0.65 * Math.cos(midAngle);
-            const ty = cy + r * 0.65 * Math.sin(midAngle);
-            const d = `M${cx},${cy} L${x1},${y1} A${r},${r},0,${largeArc},1,${x2},${y2} Z`;
-            return (
-              <g key={item.id}>
-                <path
-                  d={d}
-                  fill={WHEEL_COLORS[i % WHEEL_COLORS.length]}
-                  stroke="#030712"
-                  strokeWidth="2"
-                />
-                <text
-                  x={tx}
-                  y={ty}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill="white"
-                  fontSize={items.length > 6 ? "9" : "11"}
-                  fontWeight="bold"
-                  transform={`rotate(${(midAngle * 180) / Math.PI + 90}, ${tx}, ${ty})`}
-                  style={{ pointerEvents: "none", userSelect: "none" }}
-                >
-                  {item.texto.length > 10
-                    ? item.texto.slice(0, 10) + "…"
-                    : item.texto}
-                </text>
-              </g>
-            );
-          })}
-          <circle
-            cx="150"
-            cy="150"
-            r="18"
-            fill="#030712"
-            stroke="white"
-            strokeWidth="3"
-          />
-          <circle cx="150" cy="150" r="8" fill="white" />
-        </motion.svg>
-      </div>
-
-      <button
-        onClick={girar}
-        disabled={girando || items.length < 2}
-        className={`flex items-center gap-2 font-bold px-8 py-3 rounded-full transition-all ${
-          girando
-            ? "bg-white/10 text-white/40 cursor-not-allowed"
-            : "bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 shadow-lg shadow-pink-500/30"
-        }`}
-      >
-        <motion.span
-          animate={girando ? { rotate: 360 } : { rotate: 0 }}
-          transition={
-            girando ? { repeat: Infinity, duration: 0.8, ease: "linear" } : {}
-          }
-        >
-          <FaRedo size={14} />
-        </motion.span>
-        {girando ? "Girando…" : "Girar a Roleta"}
-      </button>
-
-      <AnimatePresence>
-        {vencedor && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="text-center"
-          >
-            <p className="text-white/50 text-xs mb-1">Sorteado!</p>
-            <p className="text-2xl font-extrabold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-              {vencedor} 🎉
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
   );
 }
 
@@ -699,103 +569,105 @@ export default function PageReady({
         />
       )}
 
-      <div className="relative min-h-screen bg-gray-900 flex flex-col items-center text-white pb-24 px-4">
-        {mostrarModal && (
-          <ModalPresente
-            usuarioNome={usuarioNome}
-            corTextos="#df1836"
-            onClose={() => setMostrarModal(false)}
-          />
-        )}
-
-        <AnimatePresence>
-          {mostrarRetrospectiva && temRetrospectiva && (
-            <RetrospectiveModal
-              data={retrospectiva!}
-              onClose={() => setMostrarRetrospectiva(false)}
-              fotos={imagens}
-              nomeCasal={titulo}
-              totalDias={totalDias}
-              dataDia={dataDia}
-              nomeMes={nomeMes}
-              tipoPresenteado={tipoPresenteado} // ← passa aqui
+      <div className="min-h-[100dvh] w-full bg-white flex justify-center">
+        <div className="relative min-h-[100dvh] w-full max-w-[500px] bg-black flex flex-col items-center text-white pb-24 px-4 overflow-x-hidden">
+          {mostrarModal && (
+            <ModalPresente
+              usuarioNome={usuarioNome}
+              corTextos="#df1836"
+              onClose={() => setMostrarModal(false)}
             />
           )}
-        </AnimatePresence>
 
-        <img src={imgLogo} className="h-20 w-40 mt-3" />
-
-        <div className="bg-gray-800 rounded-xl p-6 w-full max-w-2xl flex flex-col items-center shadow-xl">
-          <div className="bg-white w-[320px] flex flex-col items-center justify-center px-3 pt-3 pb-6 shadow-lg">
-            {imagens.length > 0 && (
-              <div className="w-full max-w-md mb-4 relative">
-                <img
-                  src={imagens[indiceAtual]}
-                  alt="Presente"
-                  className="w-full h-72 object-cover rounded-md shadow-lg"
-                />
-                <div className="flex justify-center mt-2 gap-2">
-                  {imagens.map((_, i) => (
-                    <span
-                      key={i}
-                      className={`w-2 h-2 rounded-full ${
-                        i === indiceAtual ? "bg-white" : "bg-gray-500"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
+          <AnimatePresence>
+            {mostrarRetrospectiva && temRetrospectiva && (
+              <RetrospectiveModal
+                data={retrospectiva!}
+                onClose={() => setMostrarRetrospectiva(false)}
+                fotos={imagens}
+                nomeCasal={titulo}
+                totalDias={totalDias}
+                dataDia={dataDia}
+                nomeMes={nomeMes}
+                tipoPresenteado={tipoPresenteado} // ← passa aqui
+              />
             )}
+          </AnimatePresence>
 
-            <p className="text-xl font-semibold text-black mb-4 text-center mt-2">
-              {titulo}
-            </p>
-          </div>
+          <img src={imgLogo} className="h-20 w-40 mt-3" />
 
-          <p className="mb-6 mt-6 whitespace-pre-wrap text-gray-200 text-center">
-            {mensagem}
-          </p>
-
-          {dataConhecimento && (
-            <div className="w-full text-center">
-              <h3 className="mb-3 text-lg text-gray-200">
-                Compartilhando momentos há
-              </h3>
-              <div className="grid grid-cols-3 gap-3 mb-4">
-                {Object.entries(tempo).map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="bg-black/60 rounded-md p-3 flex flex-col items-center border border-white/10"
-                  >
-                    <span className="text-2xl font-bold">
-                      {String(value).padStart(2, "0")}
-                    </span>
-                    <span className="text-sm text-gray-400">{label}</span>
+          <div className="bg-gray-800 rounded-xl p-6 w-full max-w-2xl flex flex-col items-center shadow-xl">
+            <div className="bg-white w-[320px] flex flex-col items-center justify-center px-3 pt-3 pb-6 shadow-lg">
+              {imagens.length > 0 && (
+                <div className="w-full max-w-md mb-4 relative">
+                  <img
+                    src={imagens[indiceAtual]}
+                    alt="Presente"
+                    className="w-full h-72 object-cover rounded-md shadow-lg"
+                  />
+                  <div className="flex justify-center mt-2 gap-2">
+                    {imagens.map((_, i) => (
+                      <span
+                        key={i}
+                        className={`w-2 h-2 rounded-full ${
+                          i === indiceAtual ? "bg-white" : "bg-gray-500"
+                        }`}
+                      />
+                    ))}
                   </div>
-                ))}
-              </div>
-              <p className="text-gray-400 text-sm">
-                Desde {new Date(dataConhecimento).toLocaleDateString("pt-BR")}
+                </div>
+              )}
+
+              <p className="text-xl font-semibold text-black mb-4 text-center mt-2">
+                {titulo}
               </p>
             </div>
+
+            <p className="mb-6 mt-6 whitespace-pre-wrap text-gray-200 text-center">
+              {mensagem}
+            </p>
+
+            {dataConhecimento && (
+              <div className="w-full text-center">
+                <h3 className="mb-3 text-lg text-gray-200">
+                  Compartilhando momentos há
+                </h3>
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  {Object.entries(tempo).map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="bg-black/60 rounded-md p-3 flex flex-col items-center border border-white/10"
+                    >
+                      <span className="text-2xl font-bold">
+                        {String(value).padStart(2, "0")}
+                      </span>
+                      <span className="text-sm text-gray-400">{label}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-gray-400 text-sm">
+                  Desde {new Date(dataConhecimento).toLocaleDateString("pt-BR")}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {temRetrospectiva && (
+            <RetrospectiveBtn
+              tipoPresenteado={tipoPresenteado}
+              isVisible={() => {
+                if (retrospectiva?.efeitoTime && !efeitoJaExibido.current) {
+                  efeitoJaExibido.current = true;
+                  setMostrarEfeitoTime(true);
+                } else {
+                  setMostrarRetrospectiva(true);
+                }
+              }}
+            />
           )}
+
+          {musica && <MusicPlayerFooter musica={musica} />}
         </div>
-
-        {temRetrospectiva && (
-          <RetrospectiveBtn
-            tipoPresenteado={tipoPresenteado}
-            isVisible={() => {
-              if (retrospectiva?.efeitoTime && !efeitoJaExibido.current) {
-                efeitoJaExibido.current = true;
-                setMostrarEfeitoTime(true);
-              } else {
-                setMostrarRetrospectiva(true);
-              }
-            }}
-          />
-        )}
-
-        {musica && <MusicPlayerFooter musica={musica} />}
       </div>
     </>
   );

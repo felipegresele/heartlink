@@ -107,7 +107,7 @@ const RECURSOS: RecursoCard[] = [
     icon: <FaPalette className="w-5 h-5" />,
     titulo: "100% personalizável",
     descricao: "Selecione fotos, músicas, mensagens e jogos interativos. Tudo pensado nos mínimos detalhes para emocionar.",
-    visual: <img src={imgPintura} alt="" className="w-65 h-65"/>,
+    visual: <img src={imgPintura} alt="" className="w-65 h-65 object-contain"/>,
   },
   {
     icon: <FaMusic className="w-5 h-5" />,

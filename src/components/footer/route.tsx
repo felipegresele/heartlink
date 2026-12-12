@@ -18,7 +18,7 @@ export function FooterContent() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
         <div className="max-w-sm">
           <div className="flex items-center gap-2 mb-2">
-            <img src={img} alt="HeartCode" className="w-80 h-30" />
+            <img src={img} alt="HeartCode" className="w-80 h-30 object-contain" />
           </div>
           <p className="text-gray-500 text-sm mb-2">
             A HeartCode é uma plataforma que permite criar páginas
@@ -31,7 +31,7 @@ export function FooterContent() {
             <p className="text-gray-600 font-bold text-xs mt-1">
               Pagamento seguro com Mercado Pago
             </p>
-            <img src={imgLogoMercadoLivre} alt="Mercado Pago" className="w-8 mt-6" />
+            <img src={imgLogoMercadoLivre} alt="Mercado Pago" width={298} height={298} className="w-8 mt-6" />
           </div>
         </div>
 
@@ -58,7 +58,7 @@ export function FooterContent() {
             rel="noopener noreferrer"
             className="flex items-center gap-2 hover:text-[#e687cd] transition-colors"
           >
-            <SiInstagram /> Instagram
+            <SiInstagram aria-hidden="true" /> Instagram
           </a>
           <a
             href="https://www.tiktok.com/@heartcodegift"
@@ -66,7 +66,7 @@ export function FooterContent() {
             rel="noopener noreferrer"
             className="flex items-center gap-2 hover:text-[#e687cd] transition-colors"
           >
-            <SiTiktok /> TikTok
+            <SiTiktok aria-hidden="true" /> TikTok
           </a>
         </div>
       </div>

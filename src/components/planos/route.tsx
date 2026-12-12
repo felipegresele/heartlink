@@ -72,6 +72,8 @@ function PlanoPageContent() {
                 <img
                   src={IMG_COALA_RECOMENDADO}
                   alt="Coala mascote do HeartCode"
+                  width={320}
+                  height={320}
                   className="block w-28 sm:w-32 md:w-36 drop-shadow-lg"
                 />
               </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LazyVideo } from "../ui/lazy-video";
 import { Link } from "react-router-dom";
 import videoUltimaSessao from "../../img/video-tela-inicial/video-template-padrao.mp4";
 import videoSpotify from "../../img/video-tela-inicial/video-template-spotify.mp4";
@@ -303,7 +304,7 @@ export default function SecaoTempadrao() {
           <div className="padrao-phone-bg right" />
 
           <div className="padrao-phone-frame">
-            <video key={tema.video} src={tema.video} autoPlay loop muted playsInline />
+            <LazyVideo key={tema.video} src={tema.video} />
           </div>
         </div>
 

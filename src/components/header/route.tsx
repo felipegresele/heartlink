@@ -62,7 +62,7 @@ export function Header() {
           className={`flex items-center z-[1001] transition-opacity duration-300 ${menuAberto ? "opacity-0 pointer-events-none" : "opacity-100"}`}
         >
           <Link to="/">
-            <img src={imgLogo} alt="HeartCode – página inicial" className="max-w-[200px]" />
+            <img src={imgLogo} alt="HeartCode – página inicial" width={800} height={285} className="max-w-[200px]" />
           </Link>
         </div>
 

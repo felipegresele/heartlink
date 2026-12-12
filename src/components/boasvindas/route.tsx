@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { FaHeartCircleExclamation } from "react-icons/fa6";
 import imgCelular from "../../img/hero-section.webp";
+import imgCelular640 from "../../img/hero-section-640.webp";
 import { AvaliacoesDeslizando } from "../avaliacoes/card-avaliacoes";
 import { HiHeart } from "react-icons/hi2";
 
@@ -115,6 +116,11 @@ export function BoasVindas() {
           <div className="absolute -inset-4 rounded-[3rem] bg-gradient-to-br from-pink-200 via-fuchsia-100 to-pink-300 opacity-40 blur-md" />
           <img
             src={imgCelular}
+            srcSet={`${imgCelular640} 640w, ${imgCelular} 1080w`}
+            sizes="(min-width: 1024px) 560px, (min-width: 768px) 500px, (min-width: 640px) 420px, 320px"
+            width={1080}
+            height={1080}
+            fetchPriority="high"
             alt="Exemplos de páginas-presente criadas no HeartCode, exibidas em celulares"
             className="relative z-10 w-[320px] sm:w-[420px] md:w-[500px] lg:w-[560px] rounded-3xl drop-shadow-2xl"
           />

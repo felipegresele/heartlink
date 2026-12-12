@@ -1,4 +1,5 @@
 import { useState, type JSX } from "react";
+import { LazyVideo } from "../ui/lazy-video";
 import videoLinhaTempo from "../../img/retrospectiva-sessao/video-linha-tempo.mp4";
 import videoGaleria from "../../img/retrospectiva-sessao/video-galeria.mp4";
 import videoRoleta from "../../img/retrospectiva-sessao/video-roleta.mp4"
@@ -391,7 +392,7 @@ export default function ExibirCardCelularesTelaInicial() {
           <div className="phone-bg right" />
 
           <div className="phone-frame">
-            <video key={active.video} src={active.video} autoPlay loop muted playsInline />
+            <LazyVideo key={active.video} src={active.video} />
           </div>
 
           <button className="arrow-btn left" onClick={prev} aria-label="Tema anterior">‹</button>

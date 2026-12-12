@@ -7,7 +7,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-import imgLogo from "../../../../../img/logo-nova.png";
+import imgLogo from "../../../../../img/logo-nova.webp";
 import MusicPlayerFooter from "../../music/exibir-musica";
 import ModalPresente from "../modal/modal-ver-presente";
 import {

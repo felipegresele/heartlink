@@ -1,4 +1,4 @@
-import imgBanner from "../../../../../img/retrospectiva-banner-imgs/bg-retrospectiva-spotify.png";
+import imgBanner from "../../../../../img/retrospectiva-banner-imgs/bg-retrospectiva-spotify.webp";
 
 export function RetrospectiveSpotifyBtn({
   isVisible,

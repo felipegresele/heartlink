@@ -191,7 +191,7 @@ export function FaqCompleto() {
   const categoria = faqCategorias.find((c) => c.id === activeCategory)!;
 
   return (
-    <main
+    <div
       style={{
         backgroundColor: "#FAFAFA",
         color: "black",
@@ -505,6 +505,6 @@ export function FaqCompleto() {
           </Button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

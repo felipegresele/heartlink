@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { FiCloud, FiCamera } from "react-icons/fi";
 import { FaPalette, FaMusic } from "react-icons/fa";
-import imgEscrevendo from "../../img/mascote-fotos/nuvem.png"
-import imgPintura from "../../img/mascote-fotos/olhos-brilhando.png"
-import imgPensando from "../../img/mascote-fotos/pensando.png"
+import imgEscrevendo from "../../img/mascote-fotos/nuvem.webp"
+import imgPintura from "../../img/mascote-fotos/olhos-brilhando.webp"
+import imgPensando from "../../img/mascote-fotos/pensando.webp"
 
 interface RecursoCard {
   icon: React.ReactNode;
@@ -101,19 +101,19 @@ const RECURSOS: RecursoCard[] = [
     icon: <FiCloud className="w-5 h-5" />,
     titulo: "Para sempre no ar",
     descricao: "Seu presente é enviado direto para a nuvem, na hora. Fica sempre online com o plano 'Para Sempre', disponível de qualquer lugar do mundo.",
-    visual: <img src={imgEscrevendo} className="w-70 h-70"/>,
+    visual: <img src={imgEscrevendo} alt="" className="w-70 h-70"/>,
   },
   {
     icon: <FaPalette className="w-5 h-5" />,
     titulo: "100% personalizável",
     descricao: "Selecione fotos, músicas, mensagens e jogos interativos. Tudo pensado nos mínimos detalhes para emocionar.",
-    visual: <img src={imgPintura} className="w-65 h-65"/>,
+    visual: <img src={imgPintura} alt="" className="w-65 h-65 object-contain"/>,
   },
   {
     icon: <FaMusic className="w-5 h-5" />,
     titulo: "Com uma retrospectiva única",
     descricao: "Uma retrospectiva que revive cada detalhe dessa história, difícil de assistir sem se emocionar",
-    visual: <img src={imgPensando} className="w-75 h-75"/>,
+    visual: <img src={imgPensando} alt="" className="w-75 h-75"/>,
     destaque: true,
   },
 ];

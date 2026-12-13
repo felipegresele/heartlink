@@ -15,13 +15,13 @@ import {
 import {
   LIMITS,
   RETROSPECTIVE_INITIAL_STATE,
-  WHEEL_COLORS,
   type GalleryItem,
   type QuizItem,
   type RetrospectiveData,
   type SectionType,
   type TimelineItem,
 } from "../../../../../schema/retrospectiva";
+import { WHEEL_COLORS } from "../../tela-presente/animacoes-secao-template/roleta/roleta";
 
 const RETRO_STORAGE_KEY = "heartlink_retrospectiva";
 

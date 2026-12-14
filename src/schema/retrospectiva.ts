@@ -36,7 +36,7 @@ export interface QuizItem {
   respostaCorreta: number;
 }
  
-export type SectionType = "timeline" | "wheel" | "gallery" | "enigma" | "time" | "quiz" ;
+export type SectionType = "timeline" | "wheel" | "gallery" | "enigma" | "time" | "quiz" | "mapaAstral" | "voltas";
  
 export interface RetrospectiveData {
   timeline: TimelineItem[];
